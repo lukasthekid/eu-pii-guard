@@ -1,4 +1,14 @@
-from eu_pii_guard.data.build import BuildConfig, build_splits, summarize, write_splits
+import hashlib
+
+from eu_pii_guard.data import ai4privacy
+from eu_pii_guard.data.build import (
+    BuildConfig,
+    build_manifest,
+    build_splits,
+    file_sha256,
+    summarize,
+    write_splits,
+)
 from eu_pii_guard.io import read_jsonl
 from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
 
@@ -52,3 +62,25 @@ def test_summarize_counts_languages_and_entities():
     assert summary["valid"]["examples"] == 8
     assert summary["valid"]["languages"] == {"de": 2, "fr": 2, "it": 2, "es": 2}
     assert summary["valid"]["entities"] == {"PERSON": 8}
+
+
+def test_file_sha256(tmp_path):
+    path = tmp_path / "x.jsonl"
+    path.write_bytes(b'{"a": 1}\n')
+    assert file_sha256(path) == hashlib.sha256(b'{"a": 1}\n').hexdigest()
+
+
+def test_build_manifest_records_provenance_and_gold_hashes(tmp_path):
+    splits = build_splits(pool("tr"), pool("ev"), TINY)
+    write_splits(splits, tmp_path)
+    manifest = build_manifest(splits, {"ai4p_kept": 5}, TINY.seed, tmp_path / "gold")
+    assert manifest["dataset_id"] == ai4privacy.DATASET_ID
+    assert manifest["dataset_revision"] == ai4privacy.DATASET_REVISION
+    assert manifest["seed"] == 0
+    assert manifest["splits"] == summarize(splits)
+    assert manifest["ai4privacy"] == {"ai4p_kept": 5}
+    gold = tmp_path / "gold"
+    assert manifest["gold_sha256"] == {
+        f"{name}.jsonl": file_sha256(gold / f"{name}.jsonl")
+        for name in ("test", "test_synthetic", "train", "valid")
+    }

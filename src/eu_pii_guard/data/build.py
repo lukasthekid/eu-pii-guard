@@ -1,10 +1,11 @@
+import hashlib
 import random
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from eu_pii_guard.data import synthetic
+from eu_pii_guard.data import ai4privacy, synthetic
 from eu_pii_guard.data.chat_format import to_chat_record
 from eu_pii_guard.data.splits import eval_split, sample_per_language
 from eu_pii_guard.io import write_jsonl
@@ -58,4 +59,21 @@ def summarize(splits: dict[str, list[Example]]) -> dict[str, dict]:
             "entities": dict(Counter(s.type.value for e in examples for s in e.spans)),
         }
         for name, examples in splits.items()
+    }
+
+
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build_manifest(
+    splits: dict[str, list[Example]], stats: Mapping[str, int], seed: int, gold_dir: Path
+) -> dict:
+    return {
+        "dataset_id": ai4privacy.DATASET_ID,
+        "dataset_revision": ai4privacy.DATASET_REVISION,
+        "seed": seed,
+        "splits": summarize(splits),
+        "ai4privacy": dict(stats),
+        "gold_sha256": {p.name: file_sha256(p) for p in sorted(gold_dir.glob("*.jsonl"))},
     }

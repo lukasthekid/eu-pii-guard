@@ -12,7 +12,7 @@ def test_merges_given_name_and_surname():
 def test_merges_address_parts_across_comma():
     text = "Wohnort: Hauptstraße 7, 1010 Wien"
     spans = [
-        Span(9, 20, T.ADDRESS),   # Hauptstraße
+        Span(9, 20, T.ADDRESS),  # Hauptstraße
         Span(21, 22, T.ADDRESS),  # 7
         Span(24, 28, T.ADDRESS),  # 1010
         Span(29, 33, T.ADDRESS),  # Wien

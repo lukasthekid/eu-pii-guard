@@ -68,16 +68,18 @@ data/  ──►  train/  ──►  infer/  ──►  eval/  ──►  README
   JSON (de)serialisation.
 - `spans.py`: `merge_adjacent`.
 - `ai4privacy.py`: label mapping, row → `Example`, drops rows whose offsets don't match their
-  values, filters to `de/fr/it/es` and `len(text) ≤ 1500` chars (keeps sequences short for 16 GB).
+  values, trims whitespace at span edges, loads a pinned dataset revision, filters to `de/fr/it/es` and `len(text) ≤ 1500` chars (keeps sequences short for 16 GB).
 - `synthetic.py`: per-language sentence templates with `{TYPE}` slots, filled by per-locale
   Faker formatters (`de_DE`, `de_AT`, `fr_FR`, `it_IT`, `es_ES`) with exact span tracking.
-  The last template of each language is held out for the synthetic test set, so that set
+  The last two templates of each language are held out for the synthetic test set, so that set
   measures generalisation to unseen phrasing.
 - `chat_format.py`: `Example` → mlx-lm chat record (system, user, assistant). Assistant target is
   `{"entities": [{"type": ..., "text": ...}, ...]}` in order of appearance.
 - `splits.py`: deterministic hash-based val/test assignment, per-language reservoir sampling.
 - `scripts/build_dataset.py`: writes `data/processed/{train,valid,test}.jsonl` (chat format for
-  mlx-lm) and `data/processed/gold/{train,valid,test,test_synthetic}.jsonl` (`Example`s with offsets).
+  mlx-lm) and `data/processed/gold/{train,valid,test,test_synthetic}.jsonl` (`Example`s with offsets),
+  plus a committed `docs/data-manifest.json` (dataset id and revision, seed, split summary,
+  sha256 of each gold file).
 
 Sizes (v1): train = 2,000 ai4privacy per language + 2,000 synthetic = 10,000;
 valid = 125 per language = 500; test = 250 per language = 1,000; test_synthetic = 400.
@@ -96,10 +98,11 @@ overlap with training data.
 ### 4.3 `infer` — prediction
 - `predict(text) -> list[Span]`: generate with the adapter, parse JSON, align to character
   offsets.
-- `align.py`: `parse_prediction(raw) -> list[(EntityType, str)]` tolerates surrounding text and
-  drops invalid types; `align(text, items) -> list[Span]` finds each value in order of
-  appearance, never reusing the same occurrence twice; unfindable values are dropped (counted
-  as hallucinations by eval).
+- `align.py`: `parse_prediction(raw) -> list[(EntityType, str)] | None` tolerates surrounding text
+  and drops invalid types; returns `None` when no JSON object with an `entities` list is found
+  (parse failure, distinct from an empty answer); `align(text, items) -> (spans, unaligned)`
+  finds each value in order of appearance, never reusing the same occurrence twice; unfindable
+  values are returned as unaligned and counted as false positives (hallucinations) by eval.
 - Constrained JSON decoding is a stretch goal; the parser-plus-alignment path is the baseline.
 - `redact(text, spans) -> str` replaces spans with `[TYPE]`.
 

@@ -7,8 +7,16 @@ from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
 
 def test_entity_types_match_spec():
     assert [t.value for t in EntityType] == [
-        "PERSON", "EMAIL", "PHONE", "ADDRESS", "DATE_OF_BIRTH",
-        "NATIONAL_ID", "TAX_ID", "FINANCIAL_ACCOUNT", "CREDENTIAL", "IP_ADDRESS",
+        "PERSON",
+        "EMAIL",
+        "PHONE",
+        "ADDRESS",
+        "DATE_OF_BIRTH",
+        "NATIONAL_ID",
+        "TAX_ID",
+        "FINANCIAL_ACCOUNT",
+        "CREDENTIAL",
+        "IP_ADDRESS",
     ]
 
 

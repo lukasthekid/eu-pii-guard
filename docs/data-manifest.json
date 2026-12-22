@@ -1,0 +1,98 @@
+{
+  "dataset_id": "ai4privacy/pii-masking-400k",
+  "dataset_revision": "414d0a3b5798a152588a0828f1c08a5787de10f4",
+  "seed": 42,
+  "splits": {
+    "train": {
+      "examples": 10000,
+      "languages": {
+        "fr": 2500,
+        "es": 2500,
+        "de": 2500,
+        "it": 2500
+      },
+      "entities": {
+        "NATIONAL_ID": 1579,
+        "ADDRESS": 2319,
+        "DATE_OF_BIRTH": 1025,
+        "CREDENTIAL": 1795,
+        "PERSON": 3463,
+        "FINANCIAL_ACCOUNT": 1324,
+        "TAX_ID": 704,
+        "EMAIL": 1393,
+        "IP_ADDRESS": 713,
+        "PHONE": 1159
+      }
+    },
+    "valid": {
+      "examples": 500,
+      "languages": {
+        "de": 125,
+        "fr": 125,
+        "it": 125,
+        "es": 125
+      },
+      "entities": {
+        "PERSON": 121,
+        "EMAIL": 45,
+        "PHONE": 38,
+        "ADDRESS": 100,
+        "NATIONAL_ID": 66,
+        "TAX_ID": 14,
+        "CREDENTIAL": 81,
+        "FINANCIAL_ACCOUNT": 33,
+        "DATE_OF_BIRTH": 22
+      }
+    },
+    "test": {
+      "examples": 1000,
+      "languages": {
+        "de": 250,
+        "fr": 250,
+        "it": 250,
+        "es": 250
+      },
+      "entities": {
+        "TAX_ID": 31,
+        "PERSON": 265,
+        "EMAIL": 88,
+        "CREDENTIAL": 138,
+        "PHONE": 81,
+        "NATIONAL_ID": 121,
+        "ADDRESS": 189,
+        "FINANCIAL_ACCOUNT": 87,
+        "DATE_OF_BIRTH": 51
+      }
+    },
+    "test_synthetic": {
+      "examples": 400,
+      "languages": {
+        "de": 100,
+        "fr": 100,
+        "it": 100,
+        "es": 100
+      },
+      "entities": {
+        "PERSON": 400,
+        "DATE_OF_BIRTH": 206,
+        "ADDRESS": 206,
+        "EMAIL": 206,
+        "PHONE": 206,
+        "NATIONAL_ID": 206,
+        "CREDENTIAL": 194,
+        "IP_ADDRESS": 194,
+        "FINANCIAL_ACCOUNT": 194,
+        "TAX_ID": 152
+      }
+    }
+  },
+  "ai4privacy": {
+    "ai4p_kept": 282659
+  },
+  "gold_sha256": {
+    "test.jsonl": "fcdfee5ea2e5be13956ad98651d33ea5f30d1cbd5c4fabb3380e5d28172504df",
+    "test_synthetic.jsonl": "50cf49af6ba2062421ec7aa96db9f24249ee6404417ea0fa9b8a86f05704fa21",
+    "train.jsonl": "ac3d987cdb545930dca291c1b942b0bb9aadb9de42dd54300ea0cb2fc250546a",
+    "valid.jsonl": "2d252207f0dfd77d848e035ef1837db3e4082c47020adac58fd2d966e9a84b08"
+  }
+}
