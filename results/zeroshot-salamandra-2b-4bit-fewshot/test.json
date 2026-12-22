@@ -1,0 +1,359 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "system": "zeroshot-salamandra-2b-4bit-fewshot",
+    "kind": "mlx",
+    "model_id": "BSC-LT/salamandra-2b-instruct",
+    "model_path": "models/salamandra-2b-4bit",
+    "adapter_path": null,
+    "quantization": "4bit",
+    "prompt": "fewshot",
+    "model_sha256": "0d06b251c3a78bc69976b4669d249e479671bc84c1b84049ffc02e22c2fec043",
+    "adapter_sha256": null,
+    "decoding": "greedy",
+    "max_tokens": 512,
+    "split": "test",
+    "n": 1000,
+    "limit": null,
+    "gold_sha256": "fcdfee5ea2e5be13956ad98651d33ea5f30d1cbd5c4fabb3380e5d28172504df",
+    "git_sha": "05df0b0ab74688bddba96805c7d1b9ed5d2e9fc7",
+    "git_dirty": false,
+    "mlx": "0.33.0",
+    "mlx_lm": "0.32.2",
+    "timestamp": "2026-12-22T22:03:05+00:00"
+  },
+  "metrics": {
+    "exact": {
+      "ALL": {
+        "precision": 0.0967,
+        "recall": 0.1323,
+        "f1": 0.1117,
+        "tp": 139,
+        "fp": 1299,
+        "fn": 912,
+        "support": 1051
+      },
+      "type:PERSON": {
+        "precision": 0.2023,
+        "recall": 0.1321,
+        "f1": 0.1598,
+        "tp": 35,
+        "fp": 138,
+        "fn": 230,
+        "support": 265
+      },
+      "type:EMAIL": {
+        "precision": 0.5333,
+        "recall": 0.1818,
+        "f1": 0.2712,
+        "tp": 16,
+        "fp": 14,
+        "fn": 72,
+        "support": 88
+      },
+      "type:PHONE": {
+        "precision": 0.15,
+        "recall": 0.0741,
+        "f1": 0.0992,
+        "tp": 6,
+        "fp": 34,
+        "fn": 75,
+        "support": 81
+      },
+      "type:ADDRESS": {
+        "precision": 0.0833,
+        "recall": 0.0582,
+        "f1": 0.0685,
+        "tp": 11,
+        "fp": 121,
+        "fn": 178,
+        "support": 189
+      },
+      "type:DATE_OF_BIRTH": {
+        "precision": 0.1448,
+        "recall": 0.4118,
+        "f1": 0.2143,
+        "tp": 21,
+        "fp": 124,
+        "fn": 30,
+        "support": 51
+      },
+      "type:NATIONAL_ID": {
+        "precision": 0.0488,
+        "recall": 0.1818,
+        "f1": 0.0769,
+        "tp": 22,
+        "fp": 429,
+        "fn": 99,
+        "support": 121
+      },
+      "type:TAX_ID": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 31,
+        "support": 31
+      },
+      "type:FINANCIAL_ACCOUNT": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 1,
+        "fn": 87,
+        "support": 87
+      },
+      "type:CREDENTIAL": {
+        "precision": 0.0606,
+        "recall": 0.2029,
+        "f1": 0.0933,
+        "tp": 28,
+        "fp": 434,
+        "fn": 110,
+        "support": 138
+      },
+      "type:IP_ADDRESS": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "support": 0
+      },
+      "lang:de": {
+        "precision": 0.075,
+        "recall": 0.0888,
+        "f1": 0.0813,
+        "tp": 27,
+        "fp": 333,
+        "fn": 277,
+        "support": 304
+      },
+      "lang:fr": {
+        "precision": 0.1262,
+        "recall": 0.1647,
+        "f1": 0.1429,
+        "tp": 41,
+        "fp": 284,
+        "fn": 208,
+        "support": 249
+      },
+      "lang:it": {
+        "precision": 0.0757,
+        "recall": 0.1138,
+        "f1": 0.0909,
+        "tp": 28,
+        "fp": 342,
+        "fn": 218,
+        "support": 246
+      },
+      "lang:es": {
+        "precision": 0.1123,
+        "recall": 0.1706,
+        "f1": 0.1354,
+        "tp": 43,
+        "fp": 340,
+        "fn": 209,
+        "support": 252
+      }
+    },
+    "partial": {
+      "ALL": {
+        "precision": 0.1106,
+        "recall": 0.1513,
+        "f1": 0.1278,
+        "tp": 159,
+        "fp": 1279,
+        "fn": 892,
+        "support": 1051
+      },
+      "type:PERSON": {
+        "precision": 0.2486,
+        "recall": 0.1623,
+        "f1": 0.1963,
+        "tp": 43,
+        "fp": 130,
+        "fn": 222,
+        "support": 265
+      },
+      "type:EMAIL": {
+        "precision": 0.5333,
+        "recall": 0.1818,
+        "f1": 0.2712,
+        "tp": 16,
+        "fp": 14,
+        "fn": 72,
+        "support": 88
+      },
+      "type:PHONE": {
+        "precision": 0.15,
+        "recall": 0.0741,
+        "f1": 0.0992,
+        "tp": 6,
+        "fp": 34,
+        "fn": 75,
+        "support": 81
+      },
+      "type:ADDRESS": {
+        "precision": 0.1439,
+        "recall": 0.1005,
+        "f1": 0.1184,
+        "tp": 19,
+        "fp": 113,
+        "fn": 170,
+        "support": 189
+      },
+      "type:DATE_OF_BIRTH": {
+        "precision": 0.1517,
+        "recall": 0.4314,
+        "f1": 0.2245,
+        "tp": 22,
+        "fp": 123,
+        "fn": 29,
+        "support": 51
+      },
+      "type:NATIONAL_ID": {
+        "precision": 0.0488,
+        "recall": 0.1818,
+        "f1": 0.0769,
+        "tp": 22,
+        "fp": 429,
+        "fn": 99,
+        "support": 121
+      },
+      "type:TAX_ID": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 31,
+        "support": 31
+      },
+      "type:FINANCIAL_ACCOUNT": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 1,
+        "fn": 87,
+        "support": 87
+      },
+      "type:CREDENTIAL": {
+        "precision": 0.0671,
+        "recall": 0.2246,
+        "f1": 0.1033,
+        "tp": 31,
+        "fp": 431,
+        "fn": 107,
+        "support": 138
+      },
+      "type:IP_ADDRESS": {
+        "precision": 0.0,
+        "recall": null,
+        "f1": null,
+        "tp": 0,
+        "fp": 4,
+        "fn": 0,
+        "support": 0
+      },
+      "lang:de": {
+        "precision": 0.0944,
+        "recall": 0.1118,
+        "f1": 0.1024,
+        "tp": 34,
+        "fp": 326,
+        "fn": 270,
+        "support": 304
+      },
+      "lang:fr": {
+        "precision": 0.1415,
+        "recall": 0.1847,
+        "f1": 0.1603,
+        "tp": 46,
+        "fp": 279,
+        "fn": 203,
+        "support": 249
+      },
+      "lang:it": {
+        "precision": 0.0892,
+        "recall": 0.1341,
+        "f1": 0.1071,
+        "tp": 33,
+        "fp": 337,
+        "fn": 213,
+        "support": 246
+      },
+      "lang:es": {
+        "precision": 0.1201,
+        "recall": 0.1825,
+        "f1": 0.1449,
+        "tp": 46,
+        "fp": 337,
+        "fn": 206,
+        "support": 252
+      }
+    }
+  },
+  "errors": {
+    "n": 1000,
+    "parse_failures": 18,
+    "parse_failure_rate": 0.018,
+    "truncations": 7,
+    "truncation_rate": 0.007,
+    "invalid_items": 197,
+    "hallucinated_items": 942
+  },
+  "errors_by_language": {
+    "de": {
+      "n": 250,
+      "parse_failures": 5,
+      "parse_failure_rate": 0.02,
+      "truncations": 3,
+      "truncation_rate": 0.012,
+      "invalid_items": 42,
+      "hallucinated_items": 234
+    },
+    "fr": {
+      "n": 250,
+      "parse_failures": 4,
+      "parse_failure_rate": 0.016,
+      "truncations": 2,
+      "truncation_rate": 0.008,
+      "invalid_items": 52,
+      "hallucinated_items": 201
+    },
+    "it": {
+      "n": 250,
+      "parse_failures": 5,
+      "parse_failure_rate": 0.02,
+      "truncations": 2,
+      "truncation_rate": 0.008,
+      "invalid_items": 45,
+      "hallucinated_items": 251
+    },
+    "es": {
+      "n": 250,
+      "parse_failures": 4,
+      "parse_failure_rate": 0.016,
+      "truncations": 0,
+      "truncation_rate": 0.0,
+      "invalid_items": 58,
+      "hallucinated_items": 256
+    }
+  },
+  "perf": {
+    "examples_generated": 1000,
+    "median_generation_tps": 92.4948,
+    "mean_generation_tps": 92.8956,
+    "max_peak_memory_gb": 2.2045,
+    "mean_prompt_tokens": 652.33,
+    "mean_generation_tokens": 46.393,
+    "median_latency_s": 1.318,
+    "p95_latency_s": 1.9309,
+    "total_latency_s": 1318.8129
+  }
+}
