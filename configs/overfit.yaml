@@ -1,0 +1,22 @@
+# Tiny-overfit sanity check: 50 train examples, 200 iters (8 epochs at effective batch 2).
+model: models/salamandra-2b-4bit
+train: true
+data: data/overfit
+fine_tune_type: lora
+mask_prompt: true
+num_layers: 16
+batch_size: 1
+grad_accumulation_steps: 2
+grad_checkpoint: true
+max_seq_length: 1024
+learning_rate: 3.0e-5
+iters: 400
+steps_per_eval: 100
+val_batches: 25
+save_every: 400
+seed: 42
+adapter_path: adapters/overfit
+lora_parameters:
+  rank: 16
+  scale: 16.0
+  dropout: 0.0
