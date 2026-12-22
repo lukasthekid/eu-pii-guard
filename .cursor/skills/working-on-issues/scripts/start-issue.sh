@@ -23,10 +23,13 @@ git check-ignore -q "$root/.worktrees/x" || { echo ".worktrees/ is not git-ignor
 git fetch -q origin main
 git worktree add -q -b "$branch" "$path" origin/main
 
-# Processed data is git-ignored and lives only in the main checkout; share it read-mostly.
-if [ -d "$root/data" ]; then
-  ln -s "$root/data" "$path/data"
-fi
+# Git-ignored heavy artifacts live only in the main checkout; every worktree shares them.
+mkdir -p "$root/models" "$root/adapters"
+for shared in data models adapters; do
+  if [ -d "$root/$shared" ]; then
+    ln -s "$root/$shared" "$path/$shared"
+  fi
+done
 
 cd "$path"
 uv sync -q
