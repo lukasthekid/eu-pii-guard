@@ -16,7 +16,7 @@ uv run pytest -q                         # all tests, must stay green and warnin
 uv run ruff check . && uv run ruff format --check src tests scripts
 uv run python scripts/build_dataset.py  # rebuild data/processed + docs/data-manifest.json
 uv run python scripts/run_benchmark.py --system oracle --split test   # results/<system>/<split>.json
-uv run python scripts/run_benchmark.py --system salamandra-2b-4bit-zeroshot --split valid --limit 20   # -> results/scratch/
+uv run python scripts/run_benchmark.py --system zeroshot-salamandra-2b-4bit-fewshot-prefill --split valid --limit 20   # -> results/scratch/
 ```
 
 ## Layout

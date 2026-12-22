@@ -4,6 +4,7 @@ import argparse
 import json
 
 from eu_pii_guard.infer.predict import mlx_generator, predict
+from eu_pii_guard.infer.prompts import PROMPTS
 from eu_pii_guard.infer.redact import redact
 
 
@@ -13,9 +14,12 @@ def main() -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--adapter")
     parser.add_argument("--max-tokens", type=int, default=512)
+    parser.add_argument("--prompt", choices=sorted(PROMPTS), default="example")
     args = parser.parse_args()
 
-    prediction = predict(args.text, mlx_generator(args.model, args.adapter, args.max_tokens))
+    prediction = predict(
+        args.text, mlx_generator(args.model, args.adapter, args.max_tokens), PROMPTS[args.prompt]
+    )
     g = prediction.generation
     print(
         json.dumps(
