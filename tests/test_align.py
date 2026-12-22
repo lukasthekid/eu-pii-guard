@@ -1,0 +1,45 @@
+from eu_pii_guard.infer.align import align, parse_prediction
+from eu_pii_guard.schema import EntityType as T
+from eu_pii_guard.schema import Span
+
+
+def test_parse_plain_json():
+    raw = '{"entities": [{"type": "PERSON", "text": "Anna"}]}'
+    assert parse_prediction(raw) == [(T.PERSON, "Anna")]
+
+
+def test_parse_json_wrapped_in_markdown():
+    raw = 'Here you go:\n```json\n{"entities": [{"type": "EMAIL", "text": "a@b.de"}]}\n```'
+    assert parse_prediction(raw) == [(T.EMAIL, "a@b.de")]
+
+
+def test_parse_drops_unknown_types_and_empty_text():
+    raw = (
+        '{"entities": [{"type": "COLOUR", "text": "red"}, {"type": "PERSON", "text": ""},'
+        ' {"type": ["PERSON"], "text": "x"}, {"type": "PHONE", "text": "0664 123"}]}'
+    )
+    assert parse_prediction(raw) == [(T.PHONE, "0664 123")]
+
+
+def test_parse_invalid_json_returns_empty():
+    assert parse_prediction('{"entities": [') == []
+    assert parse_prediction("no json here") == []
+    assert parse_prediction('{"people": []}') == []
+
+
+def test_align_repeated_values_use_distinct_occurrences():
+    text = "Anna rief Anna an"
+    assert align(text, [(T.PERSON, "Anna"), (T.PERSON, "Anna")]) == [
+        Span(0, 4, T.PERSON),
+        Span(10, 14, T.PERSON),
+    ]
+
+
+def test_align_handles_out_of_order_items():
+    text = "Anna, anna@x.de"
+    items = [(T.EMAIL, "anna@x.de"), (T.PERSON, "Anna")]
+    assert align(text, items) == [Span(0, 4, T.PERSON), Span(6, 15, T.EMAIL)]
+
+
+def test_align_drops_hallucinated_values():
+    assert align("Hallo Welt", [(T.PERSON, "Bernd")]) == []
