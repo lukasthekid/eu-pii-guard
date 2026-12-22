@@ -25,3 +25,11 @@ record = (language, gold_spans, spans, [t for t, _ in unaligned])  # hallucinati
   (tp + fn), hallucination count, invalid-item count, parse-failure rate, tokens/sec, peak memory.
 - Missing keys mean no support: print `n/a`, never `0.0` (e.g. `IP_ADDRESS` on `test`).
 - Record the exact model id, adapter path, quantization and git SHA in every results file.
+- `invalid_items` (model items with a bad shape, e.g. unknown type or non-string text) are
+  reported per system and language but are not part of P/R/F1: they carry no reliable type or
+  span. Hallucinated items (valid shape, not found in the text) are false positives.
+- Results live in `results/<system>/<split>.json` (committed, produced by
+  `scripts/run_benchmark.py`); per-example predictions next to them are git-ignored because they
+  contain ai4privacy text. `--limit` runs go to `results/scratch/` and are never reported.
+- New systems are added to `SYSTEMS` in `src/eu_pii_guard/evaluation/systems.py`, never as
+  ad-hoc flags, so every results file maps to one reproducible configuration.
