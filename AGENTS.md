@@ -1,0 +1,63 @@
+# AGENTS.md — eu-pii-guard
+
+A sovereign EU LLM (Salamandra-2B / EuroLLM-1.7B) fine-tuned with Apple MLX on a 16 GB M1 Pro
+to detect and redact GDPR personal data in German, French, Italian and Spanish, plus a
+reproducible benchmark against Presidio, zero-shot models and quantized variants.
+
+- Design spec: `docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md` (source of truth)
+- Roadmap: GitHub milestones and issues (`gh issue list`)
+- Implementation plans: `docs/superpowers/plans/`
+
+## Commands
+
+```bash
+uv sync                                  # install (Python 3.12, uv-managed)
+uv run pytest -q                         # all tests, must stay green and warning-free
+uv run ruff check . && uv run ruff format --check src tests scripts
+uv run python scripts/build_dataset.py  # rebuild data/processed + docs/data-manifest.json
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/eu_pii_guard/schema.py` | `EntityType` (10 types), `Span`, `Example`, `LANGUAGES` |
+| `src/eu_pii_guard/data/` | ai4privacy loader, synthetic generator, chat format, splits, build |
+| `src/eu_pii_guard/infer/` | `parse_prediction`, `align`, `redact` |
+| `src/eu_pii_guard/evaluation/` | `Counts`, `match_counts`, `evaluate` |
+| `scripts/` | thin CLIs; logic lives in the package and is unit-tested |
+| `tests/` | flat, one file per module, unique names |
+| `data/` | git-ignored processed data (never commit) |
+| `docs/data-manifest.json` | dataset revision + sha256 of every gold split (committed) |
+
+## Invariants (do not break)
+
+- **Data licence:** ai4privacy is non-commercial. Never commit `data/`, processed JSONL, or
+  weights trained on it. Publishable weights only from a synthetic-only variant.
+- **Frozen test sets:** `valid`, `test`, `test_synthetic` are fixed by `DATASET_REVISION`, the
+  seed and the templates. Any change that alters their sha256 in `docs/data-manifest.json`
+  invalidates published numbers — call it out explicitly in the PR.
+- **Never tune on `test` / `test_synthetic`.** Model selection and sweeps use `valid` only.
+- **Scoring:** `align` returns `(spans, unaligned)`; unaligned items are hallucinations and must
+  be passed to `evaluate` as the 4th record element so they count as false positives.
+  `parse_prediction` returns `None` on parse failure (report the rate) and `[]` for "no entities".
+- **One prompt:** training and inference both use `data.chat_format.prompt_messages`.
+- **Memory budget:** training peak ≤ 11 GB (GPU working-set limit is ~11.4 GB). See the
+  `mlx-finetuning` skill.
+
+## Conventions
+
+- TDD: failing test first, then the minimal implementation. Pure functions; network only in
+  `ai4privacy.iter_examples` and scripts.
+- Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `exp:` for experiments).
+- Results go to `results/<system>/<split>.json` (committed); adapters/models are git-ignored.
+- Keep files focused; match the surrounding style; comments only for non-obvious constraints.
+
+## Workflow
+
+One GitHub issue → one worktree under `.worktrees/` → one PR that says `Closes #N`.
+Use the project skills in `.cursor/skills/`:
+
+- `working-on-issues` — start, implement and finish an issue in a worktree
+- `creating-issues` — file new tickets with the project's labels, milestones and template
+- `mlx-finetuning` — mlx-lm commands and the 16 GB memory playbook

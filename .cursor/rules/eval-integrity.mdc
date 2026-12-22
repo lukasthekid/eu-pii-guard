@@ -1,0 +1,27 @@
+---
+description: Benchmark integrity rules for data building, evaluation and results
+globs: src/eu_pii_guard/data/**,src/eu_pii_guard/evaluation/**,src/eu_pii_guard/infer/**,scripts/**,results/**,configs/**
+alwaysApply: false
+---
+
+# Benchmark integrity
+
+The published numbers are the product. Protect them:
+
+- `valid` is for model selection and sweeps. `test` and `test_synthetic` are scored once per
+  final system; never tune prompts, thresholds or hyperparameters on them.
+- Changing `DATASET_REVISION`, the build seed, `TEMPLATES`, label mapping or span trimming
+  changes the gold sets. Rebuild, commit the new `docs/data-manifest.json`, and state in the PR
+  which gold hashes changed and why.
+- Every system is scored the same way:
+
+```python
+items = parse_prediction(raw)             # None -> parse failure, counted and reported
+spans, unaligned = align(text, items or [])
+record = (language, gold_spans, spans, [t for t, _ in unaligned])  # hallucinations = FP
+```
+
+- Report per system: exact + partial P/R/F1 (overall, per type, per language), support
+  (tp + fn), hallucination count, parse-failure rate, tokens/sec, peak memory.
+- Missing keys mean no support: print `n/a`, never `0.0` (e.g. `IP_ADDRESS` on `test`).
+- Record the exact model id, adapter path, quantization and git SHA in every results file.

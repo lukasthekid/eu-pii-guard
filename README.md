@@ -18,6 +18,13 @@ fully offline.
 - Design: [`docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md`](docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md)
 - Plan 1 (data & metrics): [`docs/superpowers/plans/2026-12-22-plan-01-data-and-metrics.md`](docs/superpowers/plans/2026-12-22-plan-01-data-and-metrics.md)
 
+## Contributing (humans and agents)
+
+- Agent instructions: [`AGENTS.md`](AGENTS.md) (also read as `CLAUDE.md`), rules in `.cursor/rules/`,
+  project skills in `.cursor/skills/` (`working-on-issues`, `creating-issues`, `mlx-finetuning`).
+- Roadmap: [issues](https://github.com/lukasthekid/eu-pii-guard/issues) grouped into milestones M2–M4.
+- Workflow: one issue → one git worktree in `.worktrees/` → one PR with `Closes #N`.
+
 ## Data licence note
 
 Training and evaluation use [ai4privacy/pii-masking-400k](https://huggingface.co/datasets/ai4privacy/pii-masking-400k)
