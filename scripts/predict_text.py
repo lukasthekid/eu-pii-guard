@@ -32,6 +32,7 @@ def main() -> None:
                 "hallucinated": [t.value for t in prediction.hallucinated],
                 "parse_failed": prediction.parse_failed,
                 "truncated": prediction.truncated,
+                "invalid_items": prediction.invalid_items,
                 "redacted": redact(args.text, prediction.spans),
                 "raw": g.raw,
                 "prompt_tokens": g.prompt_tokens,

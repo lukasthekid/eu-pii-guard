@@ -35,6 +35,7 @@ def test_valid_answer_is_aligned_and_uses_shared_prompt():
     assert prediction.hallucinated == ()
     assert not prediction.parse_failed
     assert not prediction.truncated
+    assert prediction.invalid_items == 0
     assert prediction.generation.generation_tps == 42.0
 
 
@@ -44,6 +45,7 @@ def test_parse_failure_has_no_spans():
     assert prediction.parse_failed
     assert prediction.spans == ()
     assert prediction.hallucinated == ()
+    assert prediction.invalid_items == 0
 
 
 def test_valid_empty_answer_is_not_a_parse_failure():
@@ -51,6 +53,20 @@ def test_valid_empty_answer_is_not_a_parse_failure():
     prediction = predict(TEXT, generate)
     assert not prediction.parse_failed
     assert prediction.spans == ()
+    assert prediction.invalid_items == 0
+
+
+def test_copied_prompt_placeholders_are_counted_as_invalid_items():
+    raw = (
+        '{"entities": [{"type": "<TYPE>", "text": "<exact substring>"},'
+        ' {"type": "<TYPE>", "text": "<exact substring>"}]}'
+    )
+    generate, _ = fake(raw)
+    prediction = predict(TEXT, generate)
+    assert not prediction.parse_failed
+    assert prediction.invalid_items == 2
+    assert prediction.spans == ()
+    assert prediction.hallucinated == ()
 
 
 def test_hallucinated_values_are_reported_by_type():
@@ -62,6 +78,7 @@ def test_hallucinated_values_are_reported_by_type():
     prediction = predict(TEXT, generate)
     assert prediction.spans == (Span(0, 11, T.PERSON),)
     assert prediction.hallucinated == (T.PHONE,)
+    assert prediction.invalid_items == 0
 
 
 def test_length_finish_marks_truncation():

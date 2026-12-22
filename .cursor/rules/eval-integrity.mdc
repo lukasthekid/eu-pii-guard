@@ -22,6 +22,6 @@ record = (language, gold_spans, spans, [t for t, _ in unaligned])  # hallucinati
 ```
 
 - Report per system: exact + partial P/R/F1 (overall, per type, per language), support
-  (tp + fn), hallucination count, parse-failure rate, tokens/sec, peak memory.
+  (tp + fn), hallucination count, invalid-item count, parse-failure rate, tokens/sec, peak memory.
 - Missing keys mean no support: print `n/a`, never `0.0` (e.g. `IP_ADDRESS` on `test`).
 - Record the exact model id, adapter path, quantization and git SHA in every results file.

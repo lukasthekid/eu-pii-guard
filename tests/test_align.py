@@ -1,4 +1,4 @@
-from eu_pii_guard.infer.align import align, parse_prediction
+from eu_pii_guard.infer.align import align, count_entities, parse_prediction
 from eu_pii_guard.schema import EntityType as T
 from eu_pii_guard.schema import Span
 
@@ -47,6 +47,20 @@ def test_parse_top_level_array_returns_none():
 
 def test_parse_non_list_entities_returns_none():
     assert parse_prediction('{"entities": "x"}') is None
+
+
+def test_count_entities_counts_every_emitted_item():
+    raw = (
+        'Sure: {"entities": [{"type": "COLOUR", "text": "red"}, "junk",'
+        ' {"type": "PHONE", "text": "0664 123"}]}'
+    )
+    assert count_entities(raw) == 3
+    assert count_entities('{"entities": []}') == 0
+
+
+def test_count_entities_without_entities_list_is_none():
+    assert count_entities("no json here") is None
+    assert count_entities('{"entities": "x"}') is None
 
 
 def test_align_repeated_values_use_distinct_occurrences():

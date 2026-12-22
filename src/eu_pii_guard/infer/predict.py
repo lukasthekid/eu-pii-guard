@@ -2,7 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from eu_pii_guard.data.chat_format import prompt_messages
-from eu_pii_guard.infer.align import align, parse_prediction
+from eu_pii_guard.infer.align import align, count_entities, parse_prediction
 from eu_pii_guard.schema import EntityType, Span
 
 
@@ -22,6 +22,7 @@ class Prediction:
     hallucinated: tuple[EntityType, ...]
     parse_failed: bool
     truncated: bool
+    invalid_items: int
     generation: Generation
 
 
@@ -37,6 +38,7 @@ def predict(text: str, generate: GenerateFn) -> Prediction:
         hallucinated=tuple(entity_type for entity_type, _ in unaligned),
         parse_failed=items is None,
         truncated=generation.finish_reason == "length",
+        invalid_items=0 if items is None else count_entities(generation.raw) - len(items),
         generation=generation,
     )
 
