@@ -10,6 +10,7 @@ from eu_pii_guard.evaluation.systems import (
     oracle_predict,
     weights_sha256,
 )
+from eu_pii_guard.infer.predict import Generation
 from eu_pii_guard.schema import EntityType, Example, Span
 
 T = EntityType
@@ -26,14 +27,22 @@ def test_oracle_predict_returns_gold_through_parse_and_align():
     assert prediction.generation.generation_tokens == 0
 
 
-def test_registry_contains_oracle_and_zero_shot_salamandra():
-    assert SYSTEMS["oracle"].kind == "oracle"
-    salamandra = SYSTEMS["salamandra-2b-4bit-zeroshot"]
-    assert salamandra.kind == "mlx"
-    assert salamandra.model_id == "BSC-LT/salamandra-2b-instruct"
-    assert salamandra.model_path == "models/salamandra-2b-4bit"
-    assert salamandra.quantization == "4bit"
-    assert all(name == system.name for name, system in SYSTEMS.items())
+def test_registry_has_six_zero_shot_systems():
+    from eu_pii_guard.infer.prompts import PROMPTS
+
+    zero_shot = {name: s for name, s in SYSTEMS.items() if name.startswith("zeroshot-")}
+    assert len(zero_shot) == 6
+    for base, model_id in (
+        ("salamandra-2b-4bit", "BSC-LT/salamandra-2b-instruct"),
+        ("eurollm-1.7b-4bit", "utter-project/EuroLLM-1.7B-Instruct"),
+    ):
+        for prompt in PROMPTS:
+            system = zero_shot[f"zeroshot-{base}-{prompt}"]
+            assert system.kind == "mlx"
+            assert system.model_id == model_id
+            assert system.model_path == f"models/{base}"
+            assert system.quantization == "4bit"
+            assert system.prompt == prompt
 
 
 def test_build_predict_fn_oracle():
@@ -97,6 +106,20 @@ def test_build_predict_fn_without_adapter(tmp_path, monkeypatch):
     )
     build_predict_fn(System(name="m", kind="mlx", model_path="models/m"), tmp_path)
     assert calls == [(str(tmp_path / "models/m"), None, 512)]
+
+
+def test_build_predict_fn_passes_the_system_prompt(tmp_path, monkeypatch):
+    prefills = []
+
+    def generate(messages, prefill=""):
+        prefills.append(prefill)
+        return Generation("]}" if prefill else '{"entities": []}', 1, 1, 1.0, 1.0, "stop")
+
+    monkeypatch.setattr(systems, "mlx_generator", lambda *args: generate)
+    predict_fn = build_predict_fn(SYSTEMS["zeroshot-eurollm-1.7b-4bit-fewshot-prefill"], tmp_path)
+    prediction = predict_fn(Example("u", "de", "Kein Personenbezug.", (), "valid"))
+    assert prefills == ['{"entities": [']
+    assert prediction.parse_failed is False
 
 
 def test_weights_sha256_hashes_tokenizer_files(tmp_path):

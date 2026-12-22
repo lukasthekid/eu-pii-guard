@@ -16,7 +16,7 @@ uv run pytest -q                         # all tests, must stay green and warnin
 uv run ruff check . && uv run ruff format --check src tests scripts
 uv run python scripts/build_dataset.py  # rebuild data/processed + docs/data-manifest.json
 uv run python scripts/run_benchmark.py --system oracle --split test   # results/<system>/<split>.json
-uv run python scripts/run_benchmark.py --system salamandra-2b-4bit-zeroshot --split valid --limit 20   # -> results/scratch/
+uv run python scripts/run_benchmark.py --system zeroshot-salamandra-2b-4bit-fewshot-prefill --split valid --limit 20   # -> results/scratch/
 ```
 
 ## Layout
@@ -47,7 +47,9 @@ uv run python scripts/run_benchmark.py --system salamandra-2b-4bit-zeroshot --sp
   `parse_prediction` returns `None` on parse failure (report the rate) and `[]` for "no entities".
   `Prediction.invalid_items` counts emitted entities with an unknown type or empty text; report
   it (how to score it is decided in #3).
-- **One prompt:** training and inference both use `data.chat_format.prompt_messages`.
+- **One training prompt:** training and fine-tuned inference both use
+  `data.chat_format.prompt_messages` (the `example` variant in `infer.prompts.PROMPTS`).
+  Other variants (`fewshot`, `fewshot-prefill`) exist only for zero-shot baselines.
 - **Memory budget:** training peak ≤ 11 GB (GPU working-set limit is ~11.4 GB). See the
   `mlx-finetuning` skill.
 

@@ -1,8 +1,8 @@
-from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Protocol
 
-from eu_pii_guard.data.chat_format import prompt_messages
 from eu_pii_guard.infer.align import align, count_entities, parse_prediction
+from eu_pii_guard.infer.prompts import DEFAULT_PROMPT, PromptVariant
 from eu_pii_guard.schema import EntityType, Span
 
 
@@ -26,11 +26,14 @@ class Prediction:
     generation: Generation
 
 
-GenerateFn = Callable[[list[dict[str, str]]], Generation]
+class GenerateFn(Protocol):
+    def __call__(self, messages: list[dict[str, str]], prefill: str = "") -> Generation: ...
 
 
-def predict(text: str, generate: GenerateFn) -> Prediction:
-    generation = generate(prompt_messages(text))
+def predict(text: str, generate: GenerateFn, prompt: PromptVariant = DEFAULT_PROMPT) -> Prediction:
+    generation = generate(prompt.messages(text), prompt.prefill)
+    if prompt.prefill:
+        generation = replace(generation, raw=prompt.prefill + generation.raw)
     items = parse_prediction(generation.raw)
     spans, unaligned = align(text, items or [])
     return Prediction(
@@ -51,8 +54,10 @@ def mlx_generator(
 
     model, tokenizer = load(model_path, adapter_path=adapter_path)
 
-    def generate(messages: list[dict[str, str]]) -> Generation:
+    def generate(messages: list[dict[str, str]], prefill: str = "") -> Generation:
         prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True)
+        if prefill:
+            prompt = [*prompt, *tokenizer.encode(prefill, add_special_tokens=False)]
         mx.reset_peak_memory()
         pieces: list[str] = []
         last = None

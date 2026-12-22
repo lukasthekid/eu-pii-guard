@@ -9,8 +9,8 @@ TEXT = "Anna Müller, anna@example.com"
 def fake(raw, finish_reason="stop"):
     calls = []
 
-    def generate(messages):
-        calls.append(messages)
+    def generate(messages, prefill=""):
+        calls.append((messages, prefill))
         return Generation(
             raw=raw,
             prompt_tokens=10,
@@ -30,13 +30,25 @@ def test_valid_answer_is_aligned_and_uses_shared_prompt():
     )
     generate, calls = fake(raw)
     prediction = predict(TEXT, generate)
-    assert calls == [prompt_messages(TEXT)]
+    assert calls == [(prompt_messages(TEXT), "")]
     assert prediction.spans == (Span(0, 11, T.PERSON), Span(13, 29, T.EMAIL))
     assert prediction.hallucinated == ()
     assert not prediction.parse_failed
     assert not prediction.truncated
     assert prediction.invalid_items == 0
     assert prediction.generation.generation_tps == 42.0
+
+
+def test_prefill_is_sent_and_prepended_to_the_raw_answer():
+    from eu_pii_guard.infer.prompts import PROMPTS
+
+    prompt = PROMPTS["fewshot-prefill"]
+    generate, calls = fake('{"type": "PERSON", "text": "Anna Müller"}]}')
+    prediction = predict(TEXT, generate, prompt)
+    assert calls == [(prompt.messages(TEXT), '{"entities": [')]
+    assert prediction.generation.raw.startswith('{"entities": [{"type": "PERSON"')
+    assert prediction.spans == (Span(0, 11, T.PERSON),)
+    assert not prediction.parse_failed
 
 
 def test_parse_failure_has_no_spans():
