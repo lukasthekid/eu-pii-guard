@@ -103,7 +103,9 @@ def main() -> None:
     examples = [Example.from_dict(d) for d in read_jsonl(gold_path)][: args.limit]
     system = SYSTEMS[args.system]
     weights = weights_meta(system, ROOT)
-    scores, records = score_split(examples, build_predict_fn(system, args.max_tokens), progress)
+    scores, records = score_split(
+        examples, build_predict_fn(system, ROOT, args.max_tokens), progress
+    )
 
     meta = {
         "schema_version": SCHEMA_VERSION,

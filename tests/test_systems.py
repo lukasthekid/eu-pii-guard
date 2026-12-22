@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import pytest
 
+from eu_pii_guard.evaluation import systems
 from eu_pii_guard.evaluation.systems import (
     SYSTEMS,
     System,
@@ -34,12 +37,12 @@ def test_registry_contains_oracle_and_zero_shot_salamandra():
 
 
 def test_build_predict_fn_oracle():
-    assert build_predict_fn(SYSTEMS["oracle"]) is oracle_predict
+    assert build_predict_fn(SYSTEMS["oracle"], Path(".")) is oracle_predict
 
 
 def test_build_predict_fn_mlx_requires_model_path():
     with pytest.raises(ValueError, match="model_path"):
-        build_predict_fn(System(name="broken", kind="mlx"))
+        build_predict_fn(System(name="broken", kind="mlx"), Path("."))
 
 
 def write_weights(directory, names):
@@ -75,3 +78,29 @@ def test_weights_sha256_requires_weights(tmp_path):
     (tmp_path / "empty").mkdir()
     with pytest.raises(FileNotFoundError):
         weights_sha256(tmp_path / "empty")
+
+
+def test_build_predict_fn_loads_dirs_under_root(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        systems, "mlx_generator", lambda *args: calls.append(args) or (lambda _messages: None)
+    )
+    system = System(name="m", kind="mlx", model_path="models/m", adapter_path="adapters/a")
+    build_predict_fn(system, tmp_path, max_tokens=7)
+    assert calls == [(str(tmp_path / "models/m"), str(tmp_path / "adapters/a"), 7)]
+
+
+def test_build_predict_fn_without_adapter(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        systems, "mlx_generator", lambda *args: calls.append(args) or (lambda _messages: None)
+    )
+    build_predict_fn(System(name="m", kind="mlx", model_path="models/m"), tmp_path)
+    assert calls == [(str(tmp_path / "models/m"), None, 512)]
+
+
+def test_weights_sha256_hashes_tokenizer_files(tmp_path):
+    write_weights(tmp_path / "m", ["config.json", "model.safetensors", "tokenizer_config.json"])
+    before = weights_sha256(tmp_path / "m")
+    (tmp_path / "m" / "tokenizer_config.json").write_bytes(b"{}")
+    assert weights_sha256(tmp_path / "m") != before

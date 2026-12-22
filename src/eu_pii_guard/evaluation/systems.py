@@ -35,7 +35,16 @@ SYSTEMS: dict[str, System] = {
 }
 
 
-WEIGHT_CONFIGS = ("config.json", "adapter_config.json")
+WEIGHT_CONFIGS = (
+    "config.json",
+    "adapter_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+    "tokenizer.model",
+    "chat_template.jinja",
+    "chat_template.json",
+)
 
 
 def weights_sha256(directory: Path) -> str:
@@ -57,10 +66,11 @@ def oracle_predict(example: Example) -> Prediction:
     return predict(example.text, lambda _messages: generation)
 
 
-def build_predict_fn(system: System, max_tokens: int = 512) -> PredictFn:
+def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> PredictFn:
     if system.kind == "oracle":
         return oracle_predict
     if system.model_path is None:
         raise ValueError(f"system {system.name!r} needs a model_path")
-    generate = mlx_generator(system.model_path, system.adapter_path, max_tokens)
+    adapter = str(root / system.adapter_path) if system.adapter_path else None
+    generate = mlx_generator(str(root / system.model_path), adapter, max_tokens)
     return lambda example: predict(example.text, generate)
