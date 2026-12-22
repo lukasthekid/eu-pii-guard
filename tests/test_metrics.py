@@ -39,11 +39,21 @@ def test_one_gold_span_matches_only_once():
 
 def test_evaluate_aggregates_by_type_and_language():
     records = [
-        ("de", [Span(0, 4, T.PERSON)], [Span(0, 4, T.PERSON)]),
-        ("fr", [Span(0, 5, T.EMAIL)], []),
+        ("de", [Span(0, 4, T.PERSON)], [Span(0, 4, T.PERSON)], []),
+        ("fr", [Span(0, 5, T.EMAIL)], [], []),
     ]
     report = evaluate(records)
     assert (report["ALL"].tp, report["ALL"].fn) == (1, 1)
     assert report["lang:de"].f1 == 1.0
     assert report["lang:fr"].recall == 0.0
     assert report["type:EMAIL"].fn == 1
+
+
+def test_hallucinations_count_as_false_positives():
+    records = [("de", [Span(0, 4, T.PERSON)], [Span(0, 4, T.PERSON)], [T.EMAIL, T.PERSON])]
+    report = evaluate(records)
+    assert (report["ALL"].tp, report["ALL"].fp, report["ALL"].fn) == (1, 2, 0)
+    assert report["ALL"].precision == pytest.approx(1 / 3)
+    assert report["lang:de"].fp == 2
+    assert (report["type:PERSON"].tp, report["type:PERSON"].fp) == (1, 1)
+    assert report["type:EMAIL"].fp == 1

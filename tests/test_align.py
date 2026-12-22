@@ -29,17 +29,25 @@ def test_parse_invalid_json_returns_empty():
 
 def test_align_repeated_values_use_distinct_occurrences():
     text = "Anna rief Anna an"
-    assert align(text, [(T.PERSON, "Anna"), (T.PERSON, "Anna")]) == [
-        Span(0, 4, T.PERSON),
-        Span(10, 14, T.PERSON),
-    ]
+    assert align(text, [(T.PERSON, "Anna"), (T.PERSON, "Anna")]) == (
+        [Span(0, 4, T.PERSON), Span(10, 14, T.PERSON)],
+        [],
+    )
 
 
 def test_align_handles_out_of_order_items():
     text = "Anna, anna@x.de"
     items = [(T.EMAIL, "anna@x.de"), (T.PERSON, "Anna")]
-    assert align(text, items) == [Span(0, 4, T.PERSON), Span(6, 15, T.EMAIL)]
+    assert align(text, items) == ([Span(0, 4, T.PERSON), Span(6, 15, T.EMAIL)], [])
 
 
-def test_align_drops_hallucinated_values():
-    assert align("Hallo Welt", [(T.PERSON, "Bernd")]) == []
+def test_align_returns_hallucinated_values_as_unaligned():
+    assert align("Hallo Welt", [(T.PERSON, "Bernd"), (T.EMAIL, "b@x.de")]) == (
+        [],
+        [(T.PERSON, "Bernd"), (T.EMAIL, "b@x.de")],
+    )
+
+
+def test_align_reports_exhausted_occurrences_as_unaligned():
+    items = [(T.PERSON, "Anna"), (T.PERSON, "Anna")]
+    assert align("Anna ist da", items) == ([Span(0, 4, T.PERSON)], [(T.PERSON, "Anna")])

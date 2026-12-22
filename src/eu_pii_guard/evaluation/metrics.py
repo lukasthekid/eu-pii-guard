@@ -59,11 +59,15 @@ def match_counts(
 
 
 def evaluate(
-    records: Iterable[tuple[str, Sequence[Span], Sequence[Span]]], mode: MatchMode = "exact"
+    records: Iterable[tuple[str, Sequence[Span], Sequence[Span], Sequence[EntityType]]],
+    mode: MatchMode = "exact",
 ) -> dict[str, Counts]:
     report: dict[str, Counts] = defaultdict(Counts)
-    for language, gold, pred in records:
-        for entity_type, counts in match_counts(gold, pred, mode).items():
+    for language, gold, pred, hallucinated in records:
+        per_type = match_counts(gold, pred, mode)
+        for entity_type in hallucinated:
+            per_type.setdefault(entity_type, Counts()).fp += 1
+        for entity_type, counts in per_type.items():
             for key in ("ALL", f"type:{entity_type.value}", f"lang:{language}"):
                 report[key].add(counts)
     return dict(report)

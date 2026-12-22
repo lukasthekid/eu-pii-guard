@@ -30,8 +30,11 @@ def parse_prediction(raw: str) -> list[tuple[EntityType, str]]:
     return items
 
 
-def align(text: str, items: Iterable[tuple[EntityType, str]]) -> list[Span]:
+def align(
+    text: str, items: Iterable[tuple[EntityType, str]]
+) -> tuple[list[Span], list[tuple[EntityType, str]]]:
     spans: list[Span] = []
+    unaligned: list[tuple[EntityType, str]] = []
     used: set[tuple[int, int]] = set()
     cursor = 0
     for entity_type, value in items:
@@ -41,9 +44,10 @@ def align(text: str, items: Iterable[tuple[EntityType, str]]) -> list[Span]:
         while index != -1 and (index, index + len(value)) in used:
             index = text.find(value, index + 1)
         if index == -1:
+            unaligned.append((entity_type, value))
             continue
         end = index + len(value)
         used.add((index, end))
         spans.append(Span(index, end, entity_type))
         cursor = end
-    return sorted(spans)
+    return sorted(spans), unaligned
