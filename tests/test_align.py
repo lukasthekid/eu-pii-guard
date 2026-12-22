@@ -21,10 +21,32 @@ def test_parse_drops_unknown_types_and_empty_text():
     assert parse_prediction(raw) == [(T.PHONE, "0664 123")]
 
 
-def test_parse_invalid_json_returns_empty():
-    assert parse_prediction('{"entities": [') == []
-    assert parse_prediction("no json here") == []
-    assert parse_prediction('{"people": []}') == []
+def test_parse_invalid_json_returns_none():
+    assert parse_prediction('{"entities": [') is None
+    assert parse_prediction("no json here") is None
+    assert parse_prediction('{"people": []}') is None
+
+
+def test_parse_empty_entities_is_not_a_failure():
+    assert parse_prediction('{"entities": []}') == []
+
+
+def test_parse_skips_braces_before_the_json():
+    raw = 'Note {x}: {"entities": [{"type": "PERSON", "text": "Anna"}]}'
+    assert parse_prediction(raw) == [(T.PERSON, "Anna")]
+
+
+def test_parse_ignores_trailing_text_with_braces():
+    raw = '{"entities": [{"type": "PERSON", "text": "Anna"}]} and {more} text }'
+    assert parse_prediction(raw) == [(T.PERSON, "Anna")]
+
+
+def test_parse_top_level_array_returns_none():
+    assert parse_prediction('[{"type": "PERSON", "text": "Anna"}]') is None
+
+
+def test_parse_non_list_entities_returns_none():
+    assert parse_prediction('{"entities": "x"}') is None
 
 
 def test_align_repeated_values_use_distinct_occurrences():

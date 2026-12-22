@@ -1,24 +1,29 @@
 import json
-import re
 from collections.abc import Iterable
 
 from eu_pii_guard.schema import EntityType, Span
 
-_JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
+_DECODER = json.JSONDecoder()
 _VALID_TYPES = frozenset(t.value for t in EntityType)
 
 
-def parse_prediction(raw: str) -> list[tuple[EntityType, str]]:
-    match = _JSON_OBJECT.search(raw)
-    if match is None:
-        return []
-    try:
-        data = json.loads(match.group(0))
-    except json.JSONDecodeError:
-        return []
-    entities = data.get("entities") if isinstance(data, dict) else None
-    if not isinstance(entities, list):
-        return []
+def _find_entities(raw: str) -> list | None:
+    position = raw.find("{")
+    while position != -1:
+        try:
+            data, _ = _DECODER.raw_decode(raw, position)
+        except (json.JSONDecodeError, RecursionError):
+            data = None
+        if isinstance(data, dict) and isinstance(data.get("entities"), list):
+            return data["entities"]
+        position = raw.find("{", position + 1)
+    return None
+
+
+def parse_prediction(raw: str) -> list[tuple[EntityType, str]] | None:
+    entities = _find_entities(raw)
+    if entities is None:
+        return None
     items = []
     for entity in entities:
         if not isinstance(entity, dict):
