@@ -47,7 +47,9 @@ uv run python scripts/run_benchmark.py --system zeroshot-salamandra-2b-4bit-fews
   `parse_prediction` returns `None` on parse failure (report the rate) and `[]` for "no entities".
   `Prediction.invalid_items` counts emitted entities with an unknown type or empty text; report
   it (how to score it is decided in #3).
-- **One prompt:** training and inference both use `data.chat_format.prompt_messages`.
+- **One training prompt:** training and fine-tuned inference both use
+  `data.chat_format.prompt_messages` (the `example` variant in `infer.prompts.PROMPTS`).
+  Other variants (`fewshot`, `fewshot-prefill`) exist only for zero-shot baselines.
 - **Memory budget:** training peak ≤ 11 GB (GPU working-set limit is ~11.4 GB). See the
   `mlx-finetuning` skill.
 
