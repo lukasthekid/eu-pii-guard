@@ -7,15 +7,19 @@
     "model_path": null,
     "adapter_path": null,
     "quantization": null,
+    "model_sha256": null,
+    "adapter_sha256": null,
+    "decoding": null,
     "max_tokens": 512,
     "split": "test",
     "n": 1000,
     "limit": null,
     "gold_sha256": "fcdfee5ea2e5be13956ad98651d33ea5f30d1cbd5c4fabb3380e5d28172504df",
-    "git_sha": "891207bc6922b58c3f8f5b11c1b8b6bfcf2e3455",
+    "git_sha": "e0019bd0165363afa70dfa45de1996a9d4397f66",
     "git_dirty": false,
+    "mlx": "0.33.0",
     "mlx_lm": "0.32.2",
-    "timestamp": "2026-12-22T15:46:08+00:00"
+    "timestamp": "2026-12-22T15:52:03+00:00"
   },
   "metrics": {
     "exact": {
@@ -349,6 +353,6 @@
     "mean_generation_tokens": null,
     "median_latency_s": 0.0,
     "p95_latency_s": 0.0,
-    "total_latency_s": 0.0002
+    "total_latency_s": 0.0003
   }
 }
