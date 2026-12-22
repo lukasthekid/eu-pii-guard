@@ -16,8 +16,8 @@ inside functions so tests stay model-free.
 
 | Role | Hugging Face id |
 |---|---|
-| Candidate base | `BSC-LT/salamandra-2b-instruct` |
-| Candidate base | `utter-project/EuroLLM-1.7B-Instruct` |
+| Chosen base (see `docs/decisions/0001-base-model.md`) | `BSC-LT/salamandra-2b-instruct` |
+| Candidate base (not chosen) | `utter-project/EuroLLM-1.7B-Instruct` |
 | Reference (inference only, pre-quantized) | `mlx-community/Mistral-7B-Instruct-v0.3-4bit` |
 
 Local conversions go to git-ignored `models/`, adapters to git-ignored `adapters/`.
