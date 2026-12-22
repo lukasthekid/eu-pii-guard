@@ -20,7 +20,7 @@ DATE_FORMATS = {"de": "%d.%m.%Y", "fr": "%d/%m/%Y", "it": "%d/%m/%Y", "es": "%d/
 GERMAN_ID_CHARS = "CFGHJKLMNPRTVWXYZ0123456789"
 ITALIAN_ID_LETTERS = "ABCDEFGHJKLMNPRSTUVWXYZ"
 
-# The last template of each language is held out for the synthetic test set.
+# The last two templates of each language are held out for the synthetic test set.
 TEMPLATES: dict[str, list[str]] = {
     "de": [
         (
@@ -38,6 +38,11 @@ TEMPLATES: dict[str, list[str]] = {
         (
             "Protokoll Kundentermin: {PERSON} (geb. {DATE_OF_BIRTH}) hat die Adresse auf {ADDRESS} "
             "geändert; Rückfragen bitte an {EMAIL} oder {PHONE}. Ausweis {NATIONAL_ID} wurde geprüft."
+        ),
+        (
+            "Betrugsermittlung: Für das Online-Banking-Konto {FINANCIAL_ACCOUNT} wurde eine "
+            "verdächtige Anmeldung mit dem Benutzernamen {CREDENTIAL} über {IP_ADDRESS} "
+            "festgestellt. Der Kontoinhaber {PERSON} (Steuer-ID {TAX_ID}) wurde benachrichtigt."
         ),
     ],
     "fr": [
@@ -58,6 +63,12 @@ TEMPLATES: dict[str, list[str]] = {
             "pour toute question, écrire à {EMAIL} ou appeler le {PHONE}. "
             "Pièce d'identité {NATIONAL_ID} vérifiée."
         ),
+        (
+            "Enquête pour fraude : une connexion suspecte au portail bancaire avec l'identifiant "
+            "{CREDENTIAL} a été détectée depuis {IP_ADDRESS}. Les virements du compte "
+            "{FINANCIAL_ACCOUNT} sont suspendus et le client {PERSON} (identifiant fiscal "
+            "{TAX_ID}) a été averti."
+        ),
     ],
     "it": [
         (
@@ -77,6 +88,12 @@ TEMPLATES: dict[str, list[str]] = {
             "{ADDRESS}; per domande scrivere a {EMAIL} o chiamare il {PHONE}. "
             "Documento {NATIONAL_ID} verificato."
         ),
+        (
+            "Indagine antifrode: l'accesso sospetto al portale della banca con il nome utente "
+            "{CREDENTIAL} proviene dall'IP {IP_ADDRESS}. Il conto {FINANCIAL_ACCOUNT} è stato "
+            "bloccato in via cautelativa e il titolare {PERSON} (codice fiscale {TAX_ID}) è "
+            "stato informato."
+        ),
     ],
     "es": [
         (
@@ -95,6 +112,11 @@ TEMPLATES: dict[str, list[str]] = {
             "Acta de la cita: {PERSON} (nacido el {DATE_OF_BIRTH}) se ha mudado a {ADDRESS}; "
             "para consultas, escribir a {EMAIL} o llamar al {PHONE}. "
             "Documento {NATIONAL_ID} verificado."
+        ),
+        (
+            "Investigación de fraude: se han detectado operaciones no autorizadas en la cuenta "
+            "{FINANCIAL_ACCOUNT} tras un inicio de sesión con el usuario {CREDENTIAL} desde "
+            "{IP_ADDRESS}. Se ha avisado a {PERSON} y se ha bloqueado su acceso a la banca en línea."
         ),
     ],
 }
@@ -128,7 +150,7 @@ def _tax_id(fake: Faker, locale: str) -> str:
 def fake_value(fake: Faker, locale: str, entity_type: EntityType) -> str:
     match entity_type:
         case EntityType.PERSON:
-            return fake.name()
+            return f"{fake.first_name()} {fake.last_name()}"
         case EntityType.EMAIL:
             return fake.email()
         case EntityType.PHONE:
@@ -181,7 +203,7 @@ def generate(n: int, seed: int, held_out: bool = False) -> list[Example]:
         locale = rng.choice(LOCALES[language])
         fake = fakers[locale]
         fake.seed_instance(rng.getrandbits(32))
-        templates = TEMPLATES[language][-1:] if held_out else TEMPLATES[language][:-1]
+        templates = TEMPLATES[language][-2:] if held_out else TEMPLATES[language][:3]
         text, spans = fill_template(rng.choice(templates), partial(fake_value, fake, locale))
         examples.append(
             Example(
