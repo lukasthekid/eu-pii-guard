@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Derived from ai4privacy (licence) and large artifacts
+data/
+adapters/
+models/
+*.safetensors
