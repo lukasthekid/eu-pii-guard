@@ -13,3 +13,7 @@ __pycache__/
 
 # Agent worktrees
 .worktrees/
+
+# Benchmark outputs: per-example predictions contain ai4privacy text
+results/**/*.predictions.jsonl
+results/scratch/

@@ -15,6 +15,8 @@ uv sync                                  # install (Python 3.12, uv-managed)
 uv run pytest -q                         # all tests, must stay green and warning-free
 uv run ruff check . && uv run ruff format --check src tests scripts
 uv run python scripts/build_dataset.py  # rebuild data/processed + docs/data-manifest.json
+uv run python scripts/run_benchmark.py --system oracle --split test   # results/<system>/<split>.json
+uv run python scripts/run_benchmark.py --system salamandra-2b-4bit-zeroshot --split valid --limit 20   # -> results/scratch/
 ```
 
 ## Layout
@@ -24,8 +26,10 @@ uv run python scripts/build_dataset.py  # rebuild data/processed + docs/data-man
 | `src/eu_pii_guard/schema.py` | `EntityType` (10 types), `Span`, `Example`, `LANGUAGES` |
 | `src/eu_pii_guard/data/` | ai4privacy loader, synthetic generator, chat format, splits, build |
 | `src/eu_pii_guard/infer/` | `parse_prediction`, `align`, `redact` |
-| `src/eu_pii_guard/evaluation/` | `Counts`, `match_counts`, `evaluate` |
+| `src/eu_pii_guard/evaluation/` | metrics (`Counts`, `match_counts`, `evaluate`), runner (`score_split`), systems (`SYSTEMS`, `weights_sha256`) |
 | `scripts/` | thin CLIs; logic lives in the package and is unit-tested |
+| `scripts/run_benchmark.py` | scores a registered system on a gold split into `results/` |
+| `results/` | committed `<system>/<split>.json`; git-ignored `*.predictions.jsonl` and `scratch/` (limited and dirty runs) |
 | `tests/` | flat, one file per module, unique names |
 | `data/` | git-ignored processed data (never commit) |
 | `docs/data-manifest.json` | dataset revision + sha256 of every gold split (committed) |
@@ -52,7 +56,8 @@ uv run python scripts/build_dataset.py  # rebuild data/processed + docs/data-man
 - TDD: failing test first, then the minimal implementation. Pure functions; network only in
   `ai4privacy.iter_examples` and scripts.
 - Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `exp:` for experiments).
-- Results go to `results/<system>/<split>.json` (committed); adapters/models are git-ignored.
+- Results go to `results/<system>/<split>.json` (committed, clean unlimited runs only);
+  adapters/models are git-ignored.
 - Keep files focused; match the surrounding style; comments only for non-obvious constraints.
 
 ## Workflow
