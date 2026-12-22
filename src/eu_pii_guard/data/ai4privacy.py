@@ -5,6 +5,7 @@ from eu_pii_guard.data.spans import merge_adjacent
 from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
 
 DATASET_ID = "ai4privacy/pii-masking-400k"
+DATASET_REVISION = "414d0a3b5798a152588a0828f1c08a5787de10f4"
 MAX_CHARS = 1500
 
 AI4PRIVACY_LABELS: dict[str, EntityType] = {
@@ -45,7 +46,11 @@ def row_to_example(row: dict) -> Example | None:
     for m in row["privacy_mask"]:
         if text[m["start"] : m["end"]] != m["value"]:
             return None
-        spans.append(Span(m["start"], m["end"], map_label(m["label"])))
+        value = m["value"]
+        start = m["start"] + len(value) - len(value.lstrip())
+        end = m["end"] - (len(value) - len(value.rstrip()))
+        if start < end:
+            spans.append(Span(start, end, map_label(m["label"])))
     return Example(
         uid=f"ai4p-{row['uid']}",
         language=row["language"],
@@ -58,7 +63,7 @@ def row_to_example(row: dict) -> Example | None:
 def iter_examples(split: str, stats: Counter[str]) -> Iterator[Example]:
     from datasets import load_dataset
 
-    for row in load_dataset(DATASET_ID, split=split).filter(keep_row):
+    for row in load_dataset(DATASET_ID, split=split, revision=DATASET_REVISION).filter(keep_row):
         example = row_to_example(row)
         if example is None:
             stats["ai4p_offset_mismatch"] += 1

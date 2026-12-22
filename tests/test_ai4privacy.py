@@ -54,6 +54,24 @@ def test_row_to_example_maps_and_merges():
     assert example.spans == (Span(10, 21, T.PERSON), Span(29, 45, T.EMAIL))
 
 
+def test_row_to_example_trims_whitespace_at_span_edges():
+    text = "Tel.: 039-2059872 oder Anna"
+    row = make_row(
+        text,
+        [
+            mask(text, "039-2059872 ", "TELEPHONENUM"),
+            mask(text, " oder", "CITY"),
+            mask(text, " ", "STREET"),
+            mask(text, " Anna", "GIVENNAME"),
+        ],
+    )
+    assert row_to_example(row).spans == (
+        Span(6, 17, T.PHONE),
+        Span(18, 22, T.ADDRESS),
+        Span(23, 27, T.PERSON),
+    )
+
+
 def test_row_with_offset_mismatch_is_dropped():
     text = "Ich heiße Anna."
     row = make_row(text, [{"start": 0, "end": 4, "value": "Anna", "label": "GIVENNAME"}])

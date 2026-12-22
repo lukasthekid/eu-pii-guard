@@ -19,7 +19,7 @@ def merge_adjacent(spans: Iterable[Span], text: str) -> list[Span]:
                 and len(gap) <= MAX_MERGE_GAP
                 and set(gap) <= MERGE_GAP_CHARS
             ):
-                merged[-1] = Span(prev.start, span.end, span.type)
+                merged[-1] = Span(prev.start, max(prev.end, span.end), span.type)
                 continue
         merged.append(span)
     return merged

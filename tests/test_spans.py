@@ -20,6 +20,12 @@ def test_merges_address_parts_across_comma():
     assert merge_adjacent(spans, text) == [Span(9, 33, T.ADDRESS)]
 
 
+def test_merge_keeps_end_of_enclosing_span():
+    text = "Ich bin Anna Müller."
+    spans = [Span(8, 19, T.PERSON), Span(13, 16, T.PERSON)]
+    assert merge_adjacent(spans, text) == [Span(8, 19, T.PERSON)]
+
+
 def test_does_not_merge_different_types():
     text = "Anna anna@example.com"
     spans = [Span(0, 4, T.PERSON), Span(5, 21, T.EMAIL)]
