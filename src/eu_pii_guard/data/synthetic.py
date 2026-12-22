@@ -41,8 +41,9 @@ TEMPLATES: dict[str, list[str]] = {
         ),
         (
             "Betrugsermittlung: Für das Online-Banking-Konto {FINANCIAL_ACCOUNT} wurde eine "
-            "verdächtige Anmeldung mit dem Benutzernamen {CREDENTIAL} über {IP_ADDRESS} "
-            "festgestellt. Der Kontoinhaber {PERSON} (Steuer-ID {TAX_ID}) wurde benachrichtigt."
+            "verdächtige Anmeldung mit dem Benutzernamen {CREDENTIAL} von der IP-Adresse "
+            "{IP_ADDRESS} festgestellt. Kontoinhaber: {PERSON} (Steuer-ID {TAX_ID}); eine "
+            "Benachrichtigung wurde versendet."
         ),
     ],
     "fr": [
@@ -52,22 +53,22 @@ TEMPLATES: dict[str, list[str]] = {
         ),
         (
             "Merci de verser le remboursement sur le compte {FINANCIAL_ACCOUNT}. "
-            "Titulaire : {PERSON}, né le {DATE_OF_BIRTH}, numéro fiscal {TAX_ID}."
+            "Titulaire : {PERSON}, date de naissance : {DATE_OF_BIRTH}, numéro fiscal {TAX_ID}."
         ),
         (
             "Alerte de sécurité : tentative de connexion de l'utilisateur {CREDENTIAL} depuis "
             "l'adresse IP {IP_ADDRESS}. Numéro de sécurité sociale enregistré : {NATIONAL_ID}."
         ),
         (
-            "Compte rendu du rendez-vous : {PERSON} (né le {DATE_OF_BIRTH}) a déménagé au {ADDRESS} ; "
-            "pour toute question, écrire à {EMAIL} ou appeler le {PHONE}. "
-            "Pièce d'identité {NATIONAL_ID} vérifiée."
+            "Compte rendu du rendez-vous : {PERSON} (date de naissance : {DATE_OF_BIRTH}) "
+            "a déménagé au {ADDRESS} ; pour toute question, écrire à {EMAIL} ou appeler le "
+            "{PHONE}. Pièce d'identité {NATIONAL_ID} vérifiée."
         ),
         (
             "Enquête pour fraude : une connexion suspecte au portail bancaire avec l'identifiant "
             "{CREDENTIAL} a été détectée depuis {IP_ADDRESS}. Les virements du compte "
-            "{FINANCIAL_ACCOUNT} sont suspendus et le client {PERSON} (identifiant fiscal "
-            "{TAX_ID}) a été averti."
+            "{FINANCIAL_ACCOUNT} sont suspendus ; titulaire : {PERSON} (identifiant fiscal "
+            "{TAX_ID}), notification envoyée."
         ),
     ],
     "it": [
@@ -77,22 +78,22 @@ TEMPLATES: dict[str, list[str]] = {
         ),
         (
             "Vi prego di accreditare il rimborso sul conto {FINANCIAL_ACCOUNT}. "
-            "Intestatario: {PERSON}, nato il {DATE_OF_BIRTH}, codice fiscale {TAX_ID}."
+            "Intestatario/a: {PERSON}, data di nascita {DATE_OF_BIRTH}, codice fiscale {TAX_ID}."
         ),
         (
             "Avviso di sicurezza: tentativo di accesso dell'utente {CREDENTIAL} dall'indirizzo IP "
             "{IP_ADDRESS}. Numero della carta d'identità registrato: {NATIONAL_ID}."
         ),
         (
-            "Verbale dell'appuntamento: {PERSON} (nato il {DATE_OF_BIRTH}) si è trasferito in "
-            "{ADDRESS}; per domande scrivere a {EMAIL} o chiamare il {PHONE}. "
+            "Verbale dell'appuntamento: {PERSON} (data di nascita {DATE_OF_BIRTH}) ha aggiornato "
+            "l'indirizzo in {ADDRESS}; per domande scrivere a {EMAIL} o chiamare il {PHONE}. "
             "Documento {NATIONAL_ID} verificato."
         ),
         (
             "Indagine antifrode: l'accesso sospetto al portale della banca con il nome utente "
             "{CREDENTIAL} proviene dall'IP {IP_ADDRESS}. Il conto {FINANCIAL_ACCOUNT} è stato "
-            "bloccato in via cautelativa e il titolare {PERSON} (codice fiscale {TAX_ID}) è "
-            "stato informato."
+            "bloccato in via cautelativa; titolare: {PERSON} (codice fiscale {TAX_ID}), "
+            "notifica inviata."
         ),
     ],
     "es": [
@@ -102,15 +103,15 @@ TEMPLATES: dict[str, list[str]] = {
         ),
         (
             "Les ruego que ingresen el reembolso en la cuenta {FINANCIAL_ACCOUNT}. "
-            "Titular: {PERSON}, nacido el {DATE_OF_BIRTH}, DNI {NATIONAL_ID}."
+            "Titular: {PERSON}, fecha de nacimiento: {DATE_OF_BIRTH}, DNI {NATIONAL_ID}."
         ),
         (
             "Aviso de seguridad: intento de acceso del usuario {CREDENTIAL} desde la dirección IP "
             "{IP_ADDRESS}. Titular de la cuenta: {PERSON}."
         ),
         (
-            "Acta de la cita: {PERSON} (nacido el {DATE_OF_BIRTH}) se ha mudado a {ADDRESS}; "
-            "para consultas, escribir a {EMAIL} o llamar al {PHONE}. "
+            "Acta de la cita: {PERSON} (fecha de nacimiento: {DATE_OF_BIRTH}) se ha mudado a "
+            "{ADDRESS}; para consultas, escribir a {EMAIL} o llamar al {PHONE}. "
             "Documento {NATIONAL_ID} verificado."
         ),
         (

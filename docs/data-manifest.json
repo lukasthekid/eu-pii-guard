@@ -91,8 +91,8 @@
   },
   "gold_sha256": {
     "test.jsonl": "fcdfee5ea2e5be13956ad98651d33ea5f30d1cbd5c4fabb3380e5d28172504df",
-    "test_synthetic.jsonl": "50cf49af6ba2062421ec7aa96db9f24249ee6404417ea0fa9b8a86f05704fa21",
-    "train.jsonl": "ac3d987cdb545930dca291c1b942b0bb9aadb9de42dd54300ea0cb2fc250546a",
+    "test_synthetic.jsonl": "e9a0faeeba3deb479edef170a48301fa776c1b7b1befe75cc9461be63f9d5c09",
+    "train.jsonl": "c2fee9eadccfefd174eed1c5224af90a83e54162c840c8e8cee703551b98d281",
     "valid.jsonl": "2d252207f0dfd77d848e035ef1837db3e4082c47020adac58fd2d966e9a84b08"
   }
 }

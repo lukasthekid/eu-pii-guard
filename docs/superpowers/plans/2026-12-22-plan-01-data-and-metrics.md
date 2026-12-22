@@ -1375,7 +1375,7 @@ git commit -m "feat: parse model JSON, align entities to offsets, redact text"
 - Produces:
   - `Counts` (mutable dataclass `tp, fp, fn: int = 0`; properties `precision`, `recall`, `f1` returning `0.0` on zero division; `add(other: Counts) -> None`)
   - `match_counts(gold: Sequence[Span], pred: Sequence[Span], mode: Literal["exact", "partial"]) -> dict[EntityType, Counts]` — greedy one-to-one matching in position order (predictions sorted by start, end, type); `exact` = same type/start/end, `partial` = same type and overlapping.
-  - `evaluate(records: Iterable[tuple[str, Sequence[Span], Sequence[Span]]], mode: Literal["exact", "partial"] = "exact") -> dict[str, Counts]` — records are `(language, gold, pred)`; keys `"ALL"`, `"type:<TYPE>"`, `"lang:<language>"`.
+  - `evaluate(records: Iterable[tuple[str, Sequence[Span], Sequence[Span], Sequence[EntityType]]], mode: Literal["exact", "partial"] = "exact") -> dict[str, Counts]` — records are 4-tuples `(language, gold, pred, hallucinated)` with `hallucinated: Sequence[EntityType]`, each adding one FP to `"ALL"`, `"type:<TYPE>"`, `"lang:<language>"`.
 
 - [ ] **Step 1: Write the failing test `tests/test_metrics.py`**
 
