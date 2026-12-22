@@ -39,3 +39,33 @@ def predict(text: str, generate: GenerateFn) -> Prediction:
         truncated=generation.finish_reason == "length",
         generation=generation,
     )
+
+
+def mlx_generator(
+    model_path: str, adapter_path: str | None = None, max_tokens: int = 512
+) -> GenerateFn:
+    import mlx.core as mx
+    from mlx_lm import load, stream_generate
+
+    model, tokenizer = load(model_path, adapter_path=adapter_path)
+
+    def generate(messages: list[dict[str, str]]) -> Generation:
+        prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True)
+        mx.reset_peak_memory()
+        pieces: list[str] = []
+        last = None
+        for response in stream_generate(model, tokenizer, prompt, max_tokens=max_tokens):
+            pieces.append(response.text)
+            last = response
+        if last is None:
+            return Generation("", len(prompt), 0, 0.0, mx.get_peak_memory() / 1e9, None)
+        return Generation(
+            raw="".join(pieces),
+            prompt_tokens=last.prompt_tokens,
+            generation_tokens=last.generation_tokens,
+            generation_tps=last.generation_tps,
+            peak_memory_gb=last.peak_memory,
+            finish_reason=last.finish_reason,
+        )
+
+    return generate
