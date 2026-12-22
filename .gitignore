@@ -10,3 +10,6 @@ __pycache__/
 /adapters/
 /models/
 *.safetensors
+
+# Agent worktrees
+.worktrees/
