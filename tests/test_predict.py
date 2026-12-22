@@ -1,0 +1,88 @@
+from eu_pii_guard.data.chat_format import prompt_messages
+from eu_pii_guard.infer.predict import Generation, predict
+from eu_pii_guard.schema import EntityType as T
+from eu_pii_guard.schema import Span
+
+TEXT = "Anna Müller, anna@example.com"
+
+
+def fake(raw, finish_reason="stop"):
+    calls = []
+
+    def generate(messages):
+        calls.append(messages)
+        return Generation(
+            raw=raw,
+            prompt_tokens=10,
+            generation_tokens=5,
+            generation_tps=42.0,
+            peak_memory_gb=1.5,
+            finish_reason=finish_reason,
+        )
+
+    return generate, calls
+
+
+def test_valid_answer_is_aligned_and_uses_shared_prompt():
+    raw = (
+        '{"entities": [{"type": "PERSON", "text": "Anna Müller"},'
+        ' {"type": "EMAIL", "text": "anna@example.com"}]}'
+    )
+    generate, calls = fake(raw)
+    prediction = predict(TEXT, generate)
+    assert calls == [prompt_messages(TEXT)]
+    assert prediction.spans == (Span(0, 11, T.PERSON), Span(13, 29, T.EMAIL))
+    assert prediction.hallucinated == ()
+    assert not prediction.parse_failed
+    assert not prediction.truncated
+    assert prediction.invalid_items == 0
+    assert prediction.generation.generation_tps == 42.0
+
+
+def test_parse_failure_has_no_spans():
+    generate, _ = fake("Sorry, I cannot help with that.")
+    prediction = predict(TEXT, generate)
+    assert prediction.parse_failed
+    assert prediction.spans == ()
+    assert prediction.hallucinated == ()
+    assert prediction.invalid_items == 0
+
+
+def test_valid_empty_answer_is_not_a_parse_failure():
+    generate, _ = fake('{"entities": []}')
+    prediction = predict(TEXT, generate)
+    assert not prediction.parse_failed
+    assert prediction.spans == ()
+    assert prediction.invalid_items == 0
+
+
+def test_copied_prompt_placeholders_are_counted_as_invalid_items():
+    raw = (
+        '{"entities": [{"type": "<TYPE>", "text": "<exact substring>"},'
+        ' {"type": "<TYPE>", "text": "<exact substring>"}]}'
+    )
+    generate, _ = fake(raw)
+    prediction = predict(TEXT, generate)
+    assert not prediction.parse_failed
+    assert prediction.invalid_items == 2
+    assert prediction.spans == ()
+    assert prediction.hallucinated == ()
+
+
+def test_hallucinated_values_are_reported_by_type():
+    raw = (
+        '{"entities": [{"type": "PERSON", "text": "Anna Müller"},'
+        ' {"type": "PHONE", "text": "+43 660 1234567"}]}'
+    )
+    generate, _ = fake(raw)
+    prediction = predict(TEXT, generate)
+    assert prediction.spans == (Span(0, 11, T.PERSON),)
+    assert prediction.hallucinated == (T.PHONE,)
+    assert prediction.invalid_items == 0
+
+
+def test_length_finish_marks_truncation():
+    generate, _ = fake('{"entities": [{"type": "PERSON", "text": "Anna', finish_reason="length")
+    prediction = predict(TEXT, generate)
+    assert prediction.truncated
+    assert prediction.parse_failed

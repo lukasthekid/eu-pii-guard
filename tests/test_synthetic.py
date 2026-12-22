@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from functools import partial
 
 import pytest
@@ -104,3 +107,26 @@ def test_generated_spans_have_no_edge_whitespace():
         for span in example.spans:
             value = example.text[span.start : span.end]
             assert value and value == value.strip()
+
+
+GENERATE_DIGEST = """
+import hashlib, json
+from eu_pii_guard.data.synthetic import generate
+examples = generate(40, seed=3) + generate(40, seed=3, held_out=True)
+payload = json.dumps([e.to_dict() for e in examples], sort_keys=True)
+print(hashlib.sha256(payload.encode()).hexdigest())
+"""
+
+
+def test_generate_is_independent_of_pythonhashseed():
+    digests = {
+        subprocess.run(
+            [sys.executable, "-c", GENERATE_DIGEST],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2")
+    }
+    assert len(digests) == 1

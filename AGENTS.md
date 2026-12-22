@@ -41,6 +41,8 @@ uv run python scripts/build_dataset.py  # rebuild data/processed + docs/data-man
 - **Scoring:** `align` returns `(spans, unaligned)`; unaligned items are hallucinations and must
   be passed to `evaluate` as the 4th record element so they count as false positives.
   `parse_prediction` returns `None` on parse failure (report the rate) and `[]` for "no entities".
+  `Prediction.invalid_items` counts emitted entities with an unknown type or empty text; report
+  it (how to score it is decided in #3).
 - **One prompt:** training and inference both use `data.chat_format.prompt_messages`.
 - **Memory budget:** training peak ≤ 11 GB (GPU working-set limit is ~11.4 GB). See the
   `mlx-finetuning` skill.

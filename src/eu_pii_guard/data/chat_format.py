@@ -3,9 +3,12 @@ import json
 from eu_pii_guard.schema import EntityType, Example
 
 SYSTEM_PROMPT = (
-    "You are a GDPR redaction engine. List every piece of personal data in the user's text. "
-    'Answer with JSON only: {"entities": [{"type": "<TYPE>", "text": "<exact substring>"}]}, '
-    "in order of appearance. Allowed types: " + ", ".join(t.value for t in EntityType) + "."
+    "You are a GDPR redaction engine. List every piece of personal data in the user's text, "
+    "in order of appearance, copying each value exactly as it appears in the text. "
+    "Allowed types: " + ", ".join(t.value for t in EntityType) + ". "
+    'Answer with JSON only, for example: {"entities": [{"type": "EMAIL", '
+    '"text": "max.muster@example.com"}]}. '
+    'If the text contains no personal data, answer {"entities": []}.'
 )
 
 

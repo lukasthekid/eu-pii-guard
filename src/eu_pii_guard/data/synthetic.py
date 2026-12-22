@@ -4,6 +4,7 @@ from collections.abc import Callable
 from functools import partial
 
 from faker import Faker
+from faker.providers.address.it_IT import Provider as ItalianAddressProvider
 
 from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
 
@@ -19,6 +20,8 @@ LOCALES: dict[str, tuple[str, ...]] = {
 DATE_FORMATS = {"de": "%d.%m.%Y", "fr": "%d/%m/%Y", "it": "%d/%m/%Y", "es": "%d/%m/%Y"}
 GERMAN_ID_CHARS = "CFGHJKLMNPRTVWXYZ0123456789"
 ITALIAN_ID_LETTERS = "ABCDEFGHJKLMNPRSTUVWXYZ"
+# Faker's it_IT city list is built from a set, so its order depends on PYTHONHASHSEED.
+ITALIAN_CITIES = tuple(sorted(set(ItalianAddressProvider.cities)))
 
 # The last two templates of each language are held out for the synthetic test set.
 TEMPLATES: dict[str, list[str]] = {
@@ -148,6 +151,12 @@ def _tax_id(fake: Faker, locale: str) -> str:
     raise ValueError(f"no TAX_ID formatter for {locale}")
 
 
+def _city(fake: Faker, locale: str) -> str:
+    if locale == "it_IT":
+        return fake.random_element(ITALIAN_CITIES)
+    return fake.city()
+
+
 def fake_value(fake: Faker, locale: str, entity_type: EntityType) -> str:
     match entity_type:
         case EntityType.PERSON:
@@ -157,7 +166,7 @@ def fake_value(fake: Faker, locale: str, entity_type: EntityType) -> str:
         case EntityType.PHONE:
             return fake.phone_number()
         case EntityType.ADDRESS:
-            return f"{fake.street_address()}, {fake.postcode()} {fake.city()}"
+            return f"{fake.street_address()}, {fake.postcode()} {_city(fake, locale)}"
         case EntityType.DATE_OF_BIRTH:
             birthday = fake.date_of_birth(minimum_age=18, maximum_age=90)
             return birthday.strftime(DATE_FORMATS[locale[:2]])

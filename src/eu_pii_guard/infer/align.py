@@ -20,6 +20,11 @@ def _find_entities(raw: str) -> list | None:
     return None
 
 
+def count_entities(raw: str) -> int | None:
+    entities = _find_entities(raw)
+    return None if entities is None else len(entities)
+
+
 def parse_prediction(raw: str) -> list[tuple[EntityType, str]] | None:
     entities = _find_entities(raw)
     if entities is None:

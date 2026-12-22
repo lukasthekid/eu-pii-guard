@@ -36,7 +36,7 @@ If a dependency is still open, say so and ask before starting.
 .cursor/skills/working-on-issues/scripts/start-issue.sh <N>
 ```
 
-It branches from `origin/main`, symlinks the git-ignored `data/` from the main checkout,
+It branches from `origin/main`, symlinks the git-ignored `data/`, `models/` and `adapters/` from the main checkout,
 runs `uv sync`, prints the baseline test result and assigns the issue. Do all further work
 inside the printed worktree path. If the baseline is not green, stop and report.
 

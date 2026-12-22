@@ -16,6 +16,12 @@ def test_system_prompt_lists_every_type():
     assert all(t.value in SYSTEM_PROMPT for t in EntityType)
 
 
+def test_system_prompt_has_no_copyable_placeholders():
+    assert "<" not in SYSTEM_PROMPT
+    assert ">" not in SYSTEM_PROMPT
+    assert all(t.value in SYSTEM_PROMPT for t in EntityType)
+
+
 def test_target_json_is_ordered_and_keeps_umlauts():
     target = target_json(EXAMPLE)
     assert "jörg@example.de" in target
