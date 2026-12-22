@@ -14,7 +14,7 @@ from eu_pii_guard.schema import Example
 @dataclass(frozen=True)
 class System:
     name: str
-    kind: Literal["oracle", "mlx"]
+    kind: Literal["oracle", "mlx", "presidio"]
     model_id: str | None = None
     model_path: str | None = None
     adapter_path: str | None = None
@@ -39,6 +39,7 @@ SYSTEMS: dict[str, System] = {
     system.name: system
     for system in (
         System(name="oracle", kind="oracle"),
+        System(name="presidio", kind="presidio"),
         *(
             System(
                 name=f"zeroshot-{base}-{prompt}",
@@ -101,6 +102,10 @@ def oracle_predict(example: Example) -> Prediction:
 def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> PredictFn:
     if system.kind == "oracle":
         return oracle_predict
+    if system.kind == "presidio":
+        from eu_pii_guard.evaluation.presidio_baseline import presidio_predict_fn
+
+        return presidio_predict_fn()
     if system.model_path is None:
         raise ValueError(f"system {system.name!r} needs a model_path")
     adapter = str(root / system.adapter_path) if system.adapter_path else None
