@@ -35,6 +35,8 @@ QLORA_RUNS = (
     "qlora-best",
 )
 
+FINETUNED_QUANTS = ("bf16", "8bit", "4bit")
+
 SYSTEMS: dict[str, System] = {
     system.name: system
     for system in (
@@ -63,6 +65,17 @@ SYSTEMS: dict[str, System] = {
                 prompt="example",
             )
             for run in QLORA_RUNS
+        ),
+        *(
+            System(
+                name=f"finetuned-{quant}",
+                kind="mlx",
+                model_id="BSC-LT/salamandra-2b-instruct",
+                model_path=f"models/finetuned-{quant}",
+                quantization=quant,
+                prompt="example",
+            )
+            for quant in FINETUNED_QUANTS
         ),
     )
 }
