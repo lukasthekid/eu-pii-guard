@@ -1,6 +1,12 @@
 import pytest
 
-from eu_pii_guard.evaluation.systems import SYSTEMS, System, build_predict_fn, oracle_predict
+from eu_pii_guard.evaluation.systems import (
+    SYSTEMS,
+    System,
+    build_predict_fn,
+    oracle_predict,
+    weights_sha256,
+)
 from eu_pii_guard.schema import EntityType, Example, Span
 
 T = EntityType
@@ -34,3 +40,38 @@ def test_build_predict_fn_oracle():
 def test_build_predict_fn_mlx_requires_model_path():
     with pytest.raises(ValueError, match="model_path"):
         build_predict_fn(System(name="broken", kind="mlx"))
+
+
+def write_weights(directory, names):
+    directory.mkdir()
+    for name in names:
+        (directory / name).write_bytes(name.encode())
+
+
+def test_weights_sha256_ignores_creation_order_and_unrelated_files(tmp_path):
+    names = ["config.json", "b.safetensors", "a.safetensors"]
+    write_weights(tmp_path / "one", names)
+    write_weights(tmp_path / "two", [*reversed(names), "README.md"])
+    digest = weights_sha256(tmp_path / "one")
+    assert len(digest) == 64
+    assert digest == weights_sha256(tmp_path / "two")
+
+
+def test_weights_sha256_detects_changed_weights(tmp_path):
+    write_weights(tmp_path / "m", ["config.json", "model.safetensors"])
+    before = weights_sha256(tmp_path / "m")
+    (tmp_path / "m" / "model.safetensors").write_bytes(b"changed")
+    assert weights_sha256(tmp_path / "m") != before
+
+
+def test_weights_sha256_reads_adapter_config(tmp_path):
+    write_weights(tmp_path / "a", ["adapter_config.json", "adapters.safetensors"])
+    before = weights_sha256(tmp_path / "a")
+    (tmp_path / "a" / "adapter_config.json").write_bytes(b"{}")
+    assert weights_sha256(tmp_path / "a") != before
+
+
+def test_weights_sha256_requires_weights(tmp_path):
+    (tmp_path / "empty").mkdir()
+    with pytest.raises(FileNotFoundError):
+        weights_sha256(tmp_path / "empty")

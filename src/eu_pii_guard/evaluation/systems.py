@@ -1,6 +1,9 @@
+import hashlib
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
+from eu_pii_guard.data.build import file_sha256
 from eu_pii_guard.data.chat_format import target_json
 from eu_pii_guard.evaluation.runner import PredictFn
 from eu_pii_guard.infer.predict import Generation, Prediction, mlx_generator, predict
@@ -30,6 +33,23 @@ SYSTEMS: dict[str, System] = {
         ),
     )
 }
+
+
+WEIGHT_CONFIGS = ("config.json", "adapter_config.json")
+
+
+def weights_sha256(directory: Path) -> str:
+    files = sorted(
+        path
+        for path in directory.iterdir()
+        if path.name in WEIGHT_CONFIGS or path.suffix == ".safetensors"
+    )
+    if not files:
+        raise FileNotFoundError(f"no config or safetensors files in {directory}")
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(f"{path.name}\t{file_sha256(path)}\n".encode())
+    return digest.hexdigest()
 
 
 def oracle_predict(example: Example) -> Prediction:

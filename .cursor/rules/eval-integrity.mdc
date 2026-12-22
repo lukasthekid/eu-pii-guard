@@ -30,6 +30,10 @@ record = (language, gold_spans, spans, [t for t, _ in unaligned])  # hallucinati
   span. Hallucinated items (valid shape, not found in the text) are false positives.
 - Results live in `results/<system>/<split>.json` (committed, produced by
   `scripts/run_benchmark.py`); per-example predictions next to them are git-ignored because they
-  contain ai4privacy text. `--limit` runs go to `results/scratch/` and are never reported.
+  contain ai4privacy text. Only clean, unlimited runs land there: `--limit` runs and runs with
+  uncommitted changes go to `results/scratch/` and are never reported. Report loaders must
+  assert `meta["git_dirty"] is False and meta["limit"] is None`.
+- MLX results carry `model_sha256` / `adapter_sha256` (digest over config + safetensors), so a
+  number maps to exact weights, not just a path.
 - New systems are added to `SYSTEMS` in `src/eu_pii_guard/evaluation/systems.py`, never as
   ad-hoc flags, so every results file maps to one reproducible configuration.
