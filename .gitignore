@@ -6,7 +6,7 @@ __pycache__/
 .DS_Store
 
 # Derived from ai4privacy (licence) and large artifacts
-data/
-adapters/
-models/
+/data/
+/adapters/
+/models/
 *.safetensors
