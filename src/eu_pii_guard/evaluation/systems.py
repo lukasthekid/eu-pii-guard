@@ -27,6 +27,14 @@ ZERO_SHOT_BASES = (
     ("eurollm-1.7b-4bit", "utter-project/EuroLLM-1.7B-Instruct"),
 )
 
+QLORA_RUNS = (
+    "qlora-r8-lr5e5-l16",
+    "qlora-r16-lr5e5-l16",
+    "qlora-r16-lr1e4-l16",
+    "qlora-r16-lr5e5-l8",
+    "qlora-best",
+)
+
 SYSTEMS: dict[str, System] = {
     system.name: system
     for system in (
@@ -42,6 +50,18 @@ SYSTEMS: dict[str, System] = {
             )
             for base, model_id in ZERO_SHOT_BASES
             for prompt in PROMPTS
+        ),
+        *(
+            System(
+                name=run,
+                kind="mlx",
+                model_id="BSC-LT/salamandra-2b-instruct",
+                model_path="models/salamandra-2b-4bit",
+                adapter_path=f"adapters/{'best' if run == 'qlora-best' else run}",
+                quantization="4bit",
+                prompt="example",
+            )
+            for run in QLORA_RUNS
         ),
     )
 }
