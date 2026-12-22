@@ -1,0 +1,30 @@
+---
+description: Python conventions for eu-pii-guard source, tests and scripts
+globs: src/**/*.py,tests/**/*.py,scripts/**/*.py
+alwaysApply: false
+---
+
+# Python conventions
+
+- Python 3.12: use `X | None`, `list[...]`, `StrEnum`, `match`.
+- Line length 100; run `uv run ruff check . && uv run ruff format src tests scripts`.
+- Import project types from `eu_pii_guard.schema`; never redefine entity types or languages.
+- Domain objects are frozen dataclasses; functions are pure and typed.
+- Heavy or networked imports (`datasets`, `mlx`, `mlx_lm`, `presidio_*`) go inside the function
+  that needs them so unit tests stay fast and offline.
+- Scripts in `scripts/` only parse args and call package functions.
+
+# Tests
+
+- One flat file per module: `tests/test_<module>.py`; no network, no model downloads.
+- Assert real values (offsets, counts), not just types or "no exception".
+- Model-dependent code takes an injectable generate function so tests can pass a fake:
+
+```python
+# ✅ testable
+def predict(text: str, generate: Callable[[list[dict[str, str]]], str]) -> Prediction: ...
+
+# ❌ untestable without a model download
+def predict(text: str) -> Prediction:
+    model, tokenizer = mlx_lm.load("BSC-LT/salamandra-2b-instruct")
+```
