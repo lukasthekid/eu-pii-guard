@@ -10,6 +10,9 @@ dependencies = [
     "mlx-lm>=0.32",
 ]
 
+[project.scripts]
+eu-pii-guard = "eu_pii_guard.cli:main"
+
 [project.optional-dependencies]
 baselines = [
     "presidio-analyzer>=2.2.366",
