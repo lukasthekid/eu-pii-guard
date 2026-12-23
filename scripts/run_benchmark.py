@@ -21,8 +21,8 @@ from eu_pii_guard.schema import Example
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1
-SPLITS = ("valid", "test", "test_synthetic")
-HELD_OUT_SPLITS = ("test", "test_synthetic")
+SPLITS = ("valid", "test", "test_synthetic", "test_hard_negatives")
+HELD_OUT_SPLITS = ("test", "test_synthetic", "test_hard_negatives")
 
 
 def git_state(root: Path) -> tuple[str, bool]:
