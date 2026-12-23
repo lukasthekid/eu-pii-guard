@@ -1,0 +1,467 @@
+"""Generate publishable markdown tables and LinkedIn-ready figures from results/."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Sequence
+from pathlib import Path
+
+from eu_pii_guard.evaluation.compare import _fmt, _header, _row, load_reportable, summary_table
+
+SYSTEM_ORDER: tuple[str, ...] = (
+    "oracle",
+    "presidio",
+    "zeroshot-eurollm-1.7b-4bit-example",
+    "zeroshot-eurollm-1.7b-4bit-fewshot",
+    "zeroshot-eurollm-1.7b-4bit-fewshot-prefill",
+    "zeroshot-salamandra-2b-4bit-example",
+    "zeroshot-salamandra-2b-4bit-fewshot",
+    "zeroshot-salamandra-2b-4bit-fewshot-prefill",
+    "qlora-r8-lr5e5-l16",
+    "qlora-r16-lr5e5-l8",
+    "qlora-r16-lr5e5-l16",
+    "qlora-r16-lr1e4-l16",
+    "qlora-best",
+    "finetuned-bf16",
+    "finetuned-8bit",
+    "finetuned-4bit",
+)
+
+SYSTEM_LABELS: dict[str, str] = {
+    "oracle": "Oracle",
+    "presidio": "Presidio",
+    "zeroshot-salamandra-2b-4bit-fewshot": "Salamandra-2B\n(zero-shot)",
+    "qlora-best": "QLoRA Best\n(4-bit + LoRA)",
+    "finetuned-bf16": "Finetuned\n(bf16)",
+    "finetuned-8bit": "Finetuned\n(8-bit)",
+    "finetuned-4bit": "Finetuned\n(4-bit fused)",
+}
+
+QUANT_SYSTEMS: tuple[str, ...] = (
+    "finetuned-bf16",
+    "finetuned-8bit",
+    "finetuned-4bit",
+    "qlora-best",
+)
+
+
+def _system_sort_key(result: dict) -> tuple[int, str]:
+    name = result["meta"]["system"]
+    try:
+        return (SYSTEM_ORDER.index(name), name)
+    except ValueError:
+        return (len(SYSTEM_ORDER), name)
+
+
+def load_results_by_split(results_dir: Path) -> dict[str, list[dict]]:
+    """Load all reportable results JSON files grouped by split in deterministic order."""
+    by_split: dict[str, list[dict]] = defaultdict(list)
+    for path in sorted(results_dir.glob("*/*.json")):
+        result = load_reportable(path)
+        by_split[result["meta"]["split"]].append(result)
+    return {
+        split: sorted(items, key=_system_sort_key)
+        for split, items in sorted(by_split.items())
+    }
+
+
+def breakdown_with_support_table(
+    results: Sequence[dict], prefix: str, mode: str = "exact"
+) -> str:
+    """Markdown table of per-language or per-type F1 with gold support counts."""
+    if not results:
+        return ""
+    keys = [key for key in results[0]["metrics"][mode] if key.startswith(prefix)]
+    label_header = "Language" if prefix == "lang:" else "Entity Type"
+    columns = [label_header, "Support", *(r["meta"]["system"] for r in results)]
+    lines = _header(columns)
+    for key in keys:
+        short_key = key.removeprefix(prefix)
+        support = results[0]["metrics"][mode][key]["support"]
+        cells = [
+            short_key,
+            str(support),
+            *(_fmt(r["metrics"][mode][key]["f1"]) for r in results),
+        ]
+        lines.append(_row(cells))
+    return "\n".join(lines)
+
+
+def hard_negatives_table(results: Sequence[dict]) -> str:
+    """Summary table for the hard-negative URL benchmark emphasizing false positives."""
+    columns = (
+        "System",
+        "Exact F1",
+        "Partial F1",
+        "Exact P",
+        "Exact R",
+        "TP",
+        "FP",
+        "FN",
+        "Median tok/s",
+    )
+    lines = _header(columns)
+    for r in results:
+        exact = r["metrics"]["exact"]["ALL"]
+        partial = r["metrics"]["partial"]["ALL"]
+        perf = r["perf"]
+        lines.append(
+            _row(
+                [
+                    r["meta"]["system"],
+                    _fmt(exact["f1"]),
+                    _fmt(partial["f1"]),
+                    _fmt(exact["precision"]),
+                    _fmt(exact["recall"]),
+                    str(exact["tp"]),
+                    str(exact["fp"]),
+                    str(exact["fn"]),
+                    _fmt(perf["median_generation_tps"], 1),
+                ]
+            )
+        )
+    return "\n".join(lines)
+
+
+def quantization_table(by_split: dict[str, list[dict]]) -> str:
+    """Side-by-side quantization comparison across test and test_synthetic."""
+    test_map = {r["meta"]["system"]: r for r in by_split.get("test", [])}
+    synth_map = {r["meta"]["system"]: r for r in by_split.get("test_synthetic", [])}
+    columns = (
+        "System",
+        "Quantization",
+        "Test Exact F1",
+        "Test Partial F1",
+        "Synth Exact F1",
+        "Median tok/s",
+        "Peak GB",
+    )
+    lines = _header(columns)
+    for sys_name in QUANT_SYSTEMS:
+        t = test_map.get(sys_name)
+        s = synth_map.get(sys_name)
+        if t is None:
+            continue
+        lines.append(
+            _row(
+                [
+                    sys_name,
+                    t["meta"].get("quantization") or "n/a",
+                    _fmt(t["metrics"]["exact"]["ALL"]["f1"]),
+                    _fmt(t["metrics"]["partial"]["ALL"]["f1"]),
+                    _fmt(s["metrics"]["exact"]["ALL"]["f1"]) if s else "n/a",
+                    _fmt(t["perf"]["median_generation_tps"], 1),
+                    _fmt(t["perf"]["max_peak_memory_gb"], 2),
+                ]
+            )
+        )
+    return "\n".join(lines)
+
+
+def build_report(
+    by_split: dict[str, list[dict]], figure_rel_dir: str = "figures"
+) -> str:
+    """Build the full deterministic markdown report from grouped results."""
+    sections: list[str] = [
+        "# Benchmark Results",
+        "",
+        "Generated deterministically from committed `results/*/*.json` files via `scripts/make_report.py`.",
+        "`n/a` denotes zero gold support or metrics not applicable to a non-generative baseline.",
+        "",
+        "## Figures",
+        "",
+        f"![F1 by System on Test Set]({figure_rel_dir}/f1_by_system.png)",
+        "",
+        f"![Per-Language Exact F1 Heatmap]({figure_rel_dir}/lang_heatmap.png)",
+        "",
+        f"![Quantization Trade-off]({figure_rel_dir}/quantization_tradeoff.png)",
+    ]
+
+    if "test" in by_split:
+        test_res = by_split["test"]
+        n = test_res[0]["meta"]["n"]
+        sections.extend(
+            [
+                "",
+                f"## Main Test Split (`test`, n={n})",
+                "",
+                "### Overall",
+                "",
+                summary_table(test_res),
+                "",
+                "### Per-Language Exact F1",
+                "",
+                breakdown_with_support_table(test_res, "lang:"),
+                "",
+                "### Per-Entity-Type Exact F1",
+                "",
+                breakdown_with_support_table(test_res, "type:"),
+            ]
+        )
+
+    if "test" in by_split and any(
+        r["meta"]["system"] in QUANT_SYSTEMS for r in by_split["test"]
+    ):
+        sections.extend(
+            [
+                "",
+                "## Quantization Study",
+                "",
+                quantization_table(by_split),
+            ]
+        )
+
+    if "test_synthetic" in by_split:
+        synth_res = by_split["test_synthetic"]
+        n = synth_res[0]["meta"]["n"]
+        sections.extend(
+            [
+                "",
+                f"## Synthetic Test Split (`test_synthetic`, n={n})",
+                "",
+                "### Overall",
+                "",
+                summary_table(synth_res),
+                "",
+                "### Per-Language Exact F1",
+                "",
+                breakdown_with_support_table(synth_res, "lang:"),
+                "",
+                "### Per-Entity-Type Exact F1",
+                "",
+                breakdown_with_support_table(synth_res, "type:"),
+            ]
+        )
+
+    if "test_hard_negatives" in by_split:
+        hn_res = by_split["test_hard_negatives"]
+        n = hn_res[0]["meta"]["n"]
+        sections.extend(
+            [
+                "",
+                f"## Hard-Negative URL Benchmark (`test_hard_negatives`, n={n})",
+                "",
+                (
+                    "Synthetic EU texts containing digit-heavy URLs and non-PII numeric IDs "
+                    "(100 pure negatives, 100 mixed PII)."
+                ),
+                "",
+                hard_negatives_table(hn_res),
+            ]
+        )
+
+    if "valid" in by_split:
+        valid_res = by_split["valid"]
+        n = valid_res[0]["meta"]["n"]
+        sections.extend(
+            [
+                "",
+                f"## Validation Split (`valid`, n={n})",
+                "",
+                "Base-model selection and QLoRA hyperparameter sweep.",
+                "",
+                summary_table(valid_res),
+            ]
+        )
+
+    return "\n".join(sections) + "\n"
+
+
+def generate_figures(
+    by_split: dict[str, list[dict]], figures_dir: Path
+) -> list[Path]:
+    """Render 1200px-wide LinkedIn-ready PNG figures into figures_dir."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update(
+        {
+            "font.size": 11,
+            "axes.titlesize": 14,
+            "axes.titleweight": "bold",
+            "axes.labelsize": 12,
+            "axes.edgecolor": "#CBD5E1",
+            "axes.linewidth": 0.8,
+            "figure.facecolor": "white",
+            "axes.facecolor": "white",
+        }
+    )
+
+    written: list[Path] = []
+    test_res = by_split.get("test", [])
+    if not test_res:
+        return written
+
+    # 1. F1 by system (Exact & Partial) on test split
+    oracle = next((r for r in test_res if r["meta"]["system"] == "oracle"), None)
+    non_oracle = [r for r in test_res if r["meta"]["system"] != "oracle"]
+    if non_oracle:
+        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
+        labels = [
+            SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"])
+            for r in non_oracle
+        ]
+        exact_f1 = [r["metrics"]["exact"]["ALL"]["f1"] or 0.0 for r in non_oracle]
+        partial_f1 = [r["metrics"]["partial"]["ALL"]["f1"] or 0.0 for r in non_oracle]
+        x = np.arange(len(labels))
+        width = 0.36
+
+        b1 = ax.bar(x - width / 2, exact_f1, width, label="Exact F1", color="#1D4ED8")
+        b2 = ax.bar(x + width / 2, partial_f1, width, label="Partial F1", color="#60A5FA")
+
+        for bars in (b1, b2):
+            for bar in bars:
+                h = bar.get_height()
+                ax.annotate(
+                    f"{h:.3f}",
+                    xy=(bar.get_x() + bar.get_width() / 2, h),
+                    xytext=(0, 4),
+                    textcoords="offset points",
+                    ha="center",
+                    va="bottom",
+                    fontsize=9,
+                    fontweight="bold",
+                )
+
+        if oracle is not None and oracle["metrics"]["exact"]["ALL"]["f1"] is not None:
+            o_f1 = oracle["metrics"]["exact"]["ALL"]["f1"]
+            ax.axhline(
+                o_f1,
+                color="#64748B",
+                linestyle="--",
+                linewidth=1.2,
+                label=f"Oracle ceiling ({o_f1:.3f})",
+            )
+
+        ax.set_ylabel("F1 Score")
+        ax.set_title("Multilingual GDPR PII Redaction — F1 by System (Test Split, n=1000)")
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels)
+        ax.set_ylim(0, 1.08)
+        ax.grid(axis="y", linestyle=":", alpha=0.6)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.legend(frameon=False, loc="upper left")
+        fig.tight_layout()
+
+        p1 = figures_dir / "f1_by_system.png"
+        fig.savefig(p1, dpi=120)
+        plt.close(fig)
+        written.append(p1)
+
+    # 2. Per-language Exact F1 heatmap
+    if non_oracle:
+        lang_keys = [
+            k for k in non_oracle[0]["metrics"]["exact"] if k.startswith("lang:")
+        ]
+        matrix = np.array(
+            [
+                [r["metrics"]["exact"][k]["f1"] or 0.0 for k in lang_keys]
+                for r in non_oracle
+            ]
+        )
+        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
+        im = ax.imshow(matrix, cmap="YlGnBu", vmin=0.0, vmax=0.85, aspect="auto")
+
+        x_labels = [
+            f"{k.removeprefix('lang:').upper()}\n(n={non_oracle[0]['metrics']['exact'][k]['support']})"
+            for k in lang_keys
+        ]
+        y_labels = [
+            SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]).replace("\n", " ")
+            for r in non_oracle
+        ]
+        ax.set_xticks(np.arange(len(lang_keys)))
+        ax.set_xticklabels(x_labels)
+        ax.set_yticks(np.arange(len(non_oracle)))
+        ax.set_yticklabels(y_labels)
+        ax.set_title("Per-Language Exact F1 on Test Split (DE / FR / IT / ES)")
+
+        for i in range(matrix.shape[0]):
+            for j in range(matrix.shape[1]):
+                val = matrix[i, j]
+                text_color = "white" if val > 0.5 else "#0F172A"
+                ax.text(
+                    j,
+                    i,
+                    f"{val:.3f}",
+                    ha="center",
+                    va="center",
+                    color=text_color,
+                    fontsize=11,
+                    fontweight="bold",
+                )
+
+        cbar = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.03)
+        cbar.set_label("Exact F1")
+        fig.tight_layout()
+
+        p2 = figures_dir / "lang_heatmap.png"
+        fig.savefig(p2, dpi=120)
+        plt.close(fig)
+        written.append(p2)
+
+    # 3. Quantization trade-off (Exact F1 vs Median tok/s, bubble = Peak GB)
+    quant_res = [r for r in test_res if r["meta"]["system"] in QUANT_SYSTEMS]
+    if quant_res:
+        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
+        colors = {
+            "finetuned-bf16": "#64748B",
+            "finetuned-8bit": "#0284C7",
+            "finetuned-4bit": "#D97706",
+            "qlora-best": "#16A34A",
+        }
+        offsets = {
+            "finetuned-bf16": (-25, -58),
+            "finetuned-8bit": (-40, -68),
+            "qlora-best": (22, 22),
+            "finetuned-4bit": (-155, 24),
+        }
+        for r in quant_res:
+            name = r["meta"]["system"]
+            tps = r["perf"]["median_generation_tps"] or 0.0
+            f1 = r["metrics"]["exact"]["ALL"]["f1"] or 0.0
+            mem = r["perf"]["max_peak_memory_gb"] or 1.0
+            ax.scatter(
+                tps,
+                f1,
+                s=mem * 220,
+                color=colors.get(name, "#1D4ED8"),
+                alpha=0.82,
+                edgecolors="#0F172A",
+                linewidth=1.2,
+                zorder=3,
+            )
+            label = SYSTEM_LABELS.get(name, name).replace("\n", " ")
+            dx, dy = offsets.get(name, (10, 10))
+            ax.annotate(
+                f"{label}\nF1={f1:.3f} | {tps:.1f} tok/s | {mem:.2f} GB",
+                xy=(tps, f1),
+                xytext=(dx, dy),
+                textcoords="offset points",
+                fontsize=9.5,
+                fontweight="bold",
+                arrowprops={"arrowstyle": "-", "color": "#64748B", "lw": 1.0},
+                bbox={"boxstyle": "round,pad=0.35", "fc": "white", "ec": "#CBD5E1", "alpha": 0.95},
+                zorder=4,
+            )
+
+        ax.set_xlabel("Median Generation Throughput (tokens / sec)")
+        ax.set_ylabel("Exact F1 (Test Split)")
+        ax.set_title("Quantization Trade-off on Apple Silicon (Bubble Size = Peak Memory GB)")
+        ax.grid(True, linestyle=":", alpha=0.6)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.margins(x=0.22, y=0.25)
+        fig.tight_layout()
+
+        p3 = figures_dir / "quantization_tradeoff.png"
+        fig.savefig(p3, dpi=120)
+        plt.close(fig)
+        written.append(p3)
+
+    return written
