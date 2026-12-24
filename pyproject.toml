@@ -18,6 +18,9 @@ baselines = [
     "presidio-analyzer>=2.2.366",
     "spacy>=3.8.21",
 ]
+demo = [
+    "gradio>=5.0",
+]
 
 [dependency-groups]
 dev = [
