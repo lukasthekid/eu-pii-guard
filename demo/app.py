@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
@@ -13,7 +14,7 @@ import gradio as gr
 
 from eu_pii_guard.cli import DEFAULT_MODEL, _resolve_adapter
 from eu_pii_guard.infer.highlight import spans_to_highlighted
-from eu_pii_guard.infer.predict import mlx_generator, predict
+from eu_pii_guard.infer.predict import GenerateFn, Generation, mlx_generator, predict
 from eu_pii_guard.infer.redact import redact
 
 EXAMPLES: list[list[str]] = [
@@ -57,8 +58,21 @@ COLOR_MAP: dict[str, str] = {
 }
 
 
+def single_thread_generator(
+    model_path: str, adapter_path: str | None, max_tokens: int = 512
+) -> GenerateFn:
+    # MLX streams are thread-local: loading and generation must share one thread.
+    executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mlx")
+    inner = executor.submit(mlx_generator, model_path, adapter_path, max_tokens).result()
+
+    def generate(messages: list[dict[str, str]], prefill: str = "") -> Generation:
+        return executor.submit(inner, messages, prefill).result()
+
+    return generate
+
+
 def build_demo(model_path: str, adapter_path: str | None, max_tokens: int = 512) -> gr.Blocks:
-    generate = mlx_generator(model_path, adapter_path, max_tokens)
+    generate = single_thread_generator(model_path, adapter_path, max_tokens)
 
     def run_redaction(text: str):
         if not text.strip():
