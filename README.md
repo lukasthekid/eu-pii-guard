@@ -1,31 +1,106 @@
 # eu-pii-guard
 
-A sovereign European LLM, fine-tuned on a 16 GB MacBook Pro with Apple MLX (no cloud GPUs), that
-detects and redacts GDPR-relevant personal data in German, French, Italian and Spanish text —
-fully offline.
+A sovereign European LLM (`BSC-LT/salamandra-2b-instruct`), QLoRA fine-tuned on a 16 GB MacBook Pro with **Apple MLX** (no cloud GPUs), that detects and redacts GDPR-relevant personal data in **German, French, Italian, and Spanish** — 100% offline with zero data egress.
 
-**Status:** work in progress (December 2026 – January 2027).
+![F1 by System on Test Set](docs/figures/f1_by_system.png)
 
-## What this project does
+## Why this project
 
-- Fine-tunes a small European open-weight model (Salamandra-2B or EuroLLM-1.7B) with QLoRA on Apple Silicon.
-- Benchmarks it against Presidio, the un-tuned base model and a larger local model on span-level
-  precision, recall and F1, per entity type and language.
-- Measures what bf16, 8-bit and 4-bit quantization do to quality, speed and memory.
+Sending customer support tickets, legal notes, or HR documents to a US-hosted API just to strip PII defeats the point of GDPR data minimization. `eu-pii-guard` shows that a 2B-parameter European open-weight model fine-tuned locally on Apple Silicon:
 
-## Docs
+- **Triples Presidio's Exact F1** on multilingual European PII (`0.557` vs `0.178` on the 1,000-example `test` split).
+- **Eliminates URL-digit false positives** (`0` URL false positives vs. Presidio's `156` URL false positives, including `121` misclassified as `PHONE` on our 200-example hard-negative URL benchmark).
+- **Runs at ~97 tokens/sec in 2.31 GB peak RAM** offline on a 16 GB MacBook Pro.
 
-- Design: [`docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md`](docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md)
-- Plan 1 (data & metrics): [`docs/superpowers/plans/2026-12-22-plan-01-data-and-metrics.md`](docs/superpowers/plans/2026-12-22-plan-01-data-and-metrics.md)
+## Key Results
 
-## Contributing (humans and agents)
+Full tables (per-language, per-entity-type, synthetic split, hard negatives, and validation sweep) are generated deterministically in [`docs/results.md`](docs/results.md).
 
-- Agent instructions: [`AGENTS.md`](AGENTS.md) (also read as `CLAUDE.md`), rules in `.cursor/rules/`,
-  project skills in `.cursor/skills/` (`working-on-issues`, `creating-issues`, `mlx-finetuning`).
-- Roadmap: [issues](https://github.com/lukasthekid/eu-pii-guard/issues) grouped into milestones M2–M4.
-- Workflow: one issue → one git worktree in `.worktrees/` → one PR with `Closes #N`.
+### Main Test Split (`test`, n = 1,000, DE / FR / IT / ES)
 
-## Data licence note
+| System | Exact F1 | Partial F1 | Exact P | Exact R | Parse-fail | Median tok/s | Peak GB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `oracle` (ceiling) | 0.999 | 0.999 | 0.999 | 0.999 | 0.000 | n/a | n/a |
+| `presidio` | 0.178 | 0.281 | 0.151 | 0.216 | 0.000 | n/a | n/a |
+| `zeroshot-salamandra-2b-4bit-fewshot` | 0.112 | 0.128 | 0.097 | 0.132 | 0.018 | 92.5 | 2.20 |
+| **`qlora-best` (4-bit base + bf16 LoRA)** | **0.557** | **0.576** | **0.620** | **0.505** | **0.000** | **97.3** | **2.31** |
+| `finetuned-bf16` | 0.563 | 0.584 | 0.631 | 0.508 | 0.000 | 44.2 | 4.96 |
+| `finetuned-8bit` | 0.557 | 0.577 | 0.621 | 0.504 | 0.000 | 74.7 | 3.01 |
+| `finetuned-4bit` (fused) | 0.476 | 0.494 | 0.660 | 0.372 | 0.000 | 139.8 | 1.97 |
 
-Training and evaluation use [ai4privacy/pii-masking-400k](https://huggingface.co/datasets/ai4privacy/pii-masking-400k)
-(custom licence, non-commercial use) plus synthetic data. Processed data is not committed to this repo.
+### Quantization Trade-off
+
+Fusing and re-quantizing to 4-bit (`finetuned-4bit`) drops Exact F1 by 8.1 points (`0.557 → 0.476`), whereas serving the **unfused 4-bit base + bf16 LoRA (`qlora-best`)** matches 8-bit quality (`0.557`) while running faster (`97.3` vs `74.7` tok/s) and using less memory (`2.31` vs `3.01` GB).
+
+![Quantization Trade-off](docs/figures/quantization_tradeoff.png)
+
+### Per-Language Breakdown
+
+![Per-Language Exact F1 Heatmap](docs/figures/lang_heatmap.png)
+
+### Hard-Negative URL Benchmark (`test_hard_negatives`, n = 200)
+
+Inspired by real-world PII guardrails flagging numeric IDs inside URLs (e.g. `https://docs.example.eu/orders/20268492-10293847`) as phone numbers:
+
+- **`presidio`**: `156` false positives inside URLs (`121` flagged as `PHONE`).
+- **`qlora-best`**: `0` false positives inside URLs — despite never seeing digit-heavy URLs during training.
+
+## Quickstart (100% Offline)
+
+### 1. Install
+
+```bash
+git clone https://github.com/lukasthekid/eu-pii-guard.git
+cd eu-pii-guard
+uv sync
+```
+
+### 2. Offline CLI (`eu-pii-guard redact`)
+
+```bash
+echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." \
+  | HF_HUB_OFFLINE=1 uv run eu-pii-guard redact
+```
+
+Or output aligned spans as JSON:
+
+```bash
+HF_HUB_OFFLINE=1 uv run eu-pii-guard redact --json < document.txt
+```
+
+Pass `--model PATH` (and optionally `--adapter PATH`) to point at any local MLX model directory.
+
+### 3. Offline Gradio Demo
+
+```bash
+uv sync --extra demo
+uv run python demo/app.py
+```
+
+Opens at `http://127.0.0.1:7860` with `HF_HUB_OFFLINE=1`, `GRADIO_ANALYTICS_ENABLED=False`, highlighted entities by type, live latency / tokens/sec / peak memory stats, and built-in DE/FR/IT/ES examples.
+
+### 4. Reproduce Reports & Tests
+
+```bash
+uv run pytest -q
+uv run python scripts/make_report.py
+```
+
+## Limitations
+
+- **Dataset label noise**: `ai4privacy/pii-masking-400k` contains inconsistent boundary annotations across languages, which caps realistic Exact F1 below the `0.999` oracle ceiling.
+- **Entity coverage**: `IP_ADDRESS` has `0` support in the main `test` split and is evaluated only on `test_synthetic` (`n/a` in `test` tables).
+- **Non-commercial training data**: `ai4privacy/pii-masking-400k` carries a custom non-commercial licence; therefore, fine-tuned weights trained on it are not published for commercial use.
+
+## Docs & Architecture
+
+- Benchmark report: [`docs/results.md`](docs/results.md)
+- Base model decision record: [`docs/decisions/0001-base-model.md`](docs/decisions/0001-base-model.md)
+- Design spec: [`docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md`](docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md)
+- Agentic coding setup: [`AGENTS.md`](AGENTS.md), `.cursor/rules/`, and `.cursor/skills/`
+
+## Licences
+
+- Code in this repository: MIT.
+- Base model: `BSC-LT/salamandra-2b-instruct` (Apache-2.0).
+- Training/eval dataset: `ai4privacy/pii-masking-400k` (custom non-commercial licence; processed data is not committed to this repo).
