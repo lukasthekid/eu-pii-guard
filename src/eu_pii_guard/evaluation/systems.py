@@ -42,6 +42,14 @@ SYSTEMS: dict[str, System] = {
     for system in (
         System(name="oracle", kind="oracle"),
         System(name="presidio", kind="presidio"),
+        System(
+            name="zeroshot-mistral-7b-4bit",
+            kind="mlx",
+            model_id="mlx-community/Mistral-7B-Instruct-v0.3-4bit",
+            model_path="models/mistral-7b-4bit",
+            quantization="4bit",
+            prompt="fewshot",
+        ),
         *(
             System(
                 name=f"zeroshot-{base}-{prompt}",
