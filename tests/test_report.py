@@ -1,11 +1,8 @@
 from pathlib import Path
 
-from PIL import Image
-
 from eu_pii_guard.evaluation.report import (
     breakdown_with_support_table,
     build_report,
-    generate_figures,
     load_results_by_split,
 )
 
@@ -116,23 +113,6 @@ def test_build_report_is_deterministic():
     assert "## Quantization Study" in first
     assert "## Hard-Negative URL Benchmark (`test_hard_negatives`, n=100)" in first
     assert "| fr | 0 |" in first
-
-
-def test_generate_figures_creates_1200px_pngs(tmp_path: Path):
-    by_split = {
-        "test": [
-            _fake_result("oracle", f1=0.999),
-            _fake_result("presidio", f1=0.33),
-            _fake_result("qlora-best", f1=0.56, tps=50.0, mem=1.8),
-            _fake_result("finetuned-bf16", f1=0.55, tps=22.0, mem=4.8),
-        ]
-    }
-    paths = generate_figures(by_split, tmp_path)
-    assert len(paths) == 3
-    for path in paths:
-        assert path.exists()
-        with Image.open(path) as img:
-            assert img.width == 1200
 
 
 def test_committed_results_build_deterministically():

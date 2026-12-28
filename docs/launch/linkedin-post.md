@@ -10,7 +10,7 @@ Here is what I built (`eu-pii-guard`) and the three engineering surprises along 
 
 1. **A 2B European model + QLoRA triples Presidio on multilingual PII**
    - Base model: `BSC-LT/salamandra-2b-instruct` (Apache-2.0, Barcelona Supercomputing Center)
-   - Fine-tuned locally with Apple MLX (`rank=16`, `mask_prompt=True`, peak memory < 11 GB)
+   - Fine-tuned locally with Apple MLX (LoRA rank 8, loss on the JSON answer only, peak memory < 11 GB)
    - On 1,000 multilingual test examples (DE/FR/IT/ES):
      - Presidio: **0.178** Exact F1
      - Salamandra-2B zero-shot: **0.112** Exact F1
@@ -38,4 +38,4 @@ https://github.com/lukasthekid/eu-pii-guard
 1. **0:00–0:10** — Show macOS menu bar with **Wi-Fi visibly turned OFF**.
 2. **0:10–0:25** — Run `echo "..." | HF_HUB_OFFLINE=1 uv run eu-pii-guard redact --json` in terminal; show instant redacted output + aligned spans.
 3. **0:25–0:45** — Switch to local Gradio app (`http://127.0.0.1:7860`), click the German example containing an IBAN, email, and digit-heavy URL; click **Redact PII**; point out highlighted entities, untouched URL, and `~97 tok/s | 2.31 GB`.
-4. **0:45–0:60** — Click the French or Italian example, redact, and flash `docs/figures/quantization_tradeoff.png`.
+4. **0:45–0:60** — Click the French or Italian example, redact, and flash `docs/figures/deployment.png`.

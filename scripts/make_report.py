@@ -5,7 +5,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from eu_pii_guard.evaluation.report import build_report, generate_figures, load_results_by_split
+from eu_pii_guard.evaluation.figures import render_figures
+from eu_pii_guard.evaluation.report import build_report, load_results_by_split
 
 
 def main() -> None:
@@ -25,7 +26,7 @@ def main() -> None:
     markdown = build_report(by_split, figure_rel_dir=rel_fig_dir)
     args.output.write_text(markdown, encoding="utf-8")
 
-    written = generate_figures(by_split, args.figures_dir)
+    written = render_figures(by_split, args.figures_dir)
     print(f"Wrote {args.output} and {len(written)} figures to {args.figures_dir}")
 
 

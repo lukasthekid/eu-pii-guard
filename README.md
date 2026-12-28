@@ -2,7 +2,7 @@
 
 A sovereign European LLM (`BSC-LT/salamandra-2b-instruct`), QLoRA fine-tuned on a 16 GB MacBook Pro with **Apple MLX** (no cloud GPUs), that detects and redacts GDPR-relevant personal data in **German, French, Italian, and Spanish** — 100% offline with zero data egress.
 
-![F1 by System on Test Set](docs/figures/f1_by_system.png)
+![Accuracy versus Presidio](docs/figures/accuracy.png)
 
 ## Why this project
 
@@ -32,13 +32,15 @@ Full tables (per-language, per-entity-type, synthetic split, hard negatives, and
 
 Fusing and re-quantizing to 4-bit (`finetuned-4bit`) drops Exact F1 by 8.1 points (`0.557 → 0.476`), whereas serving the **unfused 4-bit base + bf16 LoRA (`qlora-best`)** matches 8-bit quality (`0.557`) while running faster (`97.3` vs `74.7` tok/s) and using less memory (`2.31` vs `3.01` GB).
 
-![Quantization Trade-off](docs/figures/quantization_tradeoff.png)
+![Deployment trade-off](docs/figures/deployment.png)
 
 ### Per-Language Breakdown
 
-![Per-Language Exact F1 Heatmap](docs/figures/lang_heatmap.png)
+![Accuracy by language](docs/figures/languages.png)
 
 ### Hard-Negative URL Benchmark (`test_hard_negatives`, n = 200)
+
+![False alarms on digit-heavy texts](docs/figures/false_alarms.png)
 
 Inspired by real-world PII guardrails flagging numeric IDs inside URLs (e.g. `https://docs.example.eu/orders/20268492-10293847`) as phone numbers:
 

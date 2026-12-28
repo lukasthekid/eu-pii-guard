@@ -5,11 +5,13 @@ Generated deterministically from committed `results/*/*.json` files via `scripts
 
 ## Figures
 
-![F1 by System on Test Set](figures/f1_by_system.png)
+![Accuracy versus Presidio](figures/accuracy.png)
 
-![Per-Language Exact F1 Heatmap](figures/lang_heatmap.png)
+![False alarms on digit-heavy texts](figures/false_alarms.png)
 
-![Quantization Trade-off](figures/quantization_tradeoff.png)
+![Accuracy by language](figures/languages.png)
+
+![Deployment trade-off](figures/deployment.png)
 
 ## Main Test Split (`test`, n=1000)
 

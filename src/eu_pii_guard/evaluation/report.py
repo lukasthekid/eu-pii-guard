@@ -1,4 +1,4 @@
-"""Generate publishable markdown tables and LinkedIn-ready figures from results/."""
+"""Generate publishable markdown tables from results/."""
 
 from __future__ import annotations
 
@@ -27,15 +27,6 @@ SYSTEM_ORDER: tuple[str, ...] = (
     "finetuned-4bit",
 )
 
-SYSTEM_LABELS: dict[str, str] = {
-    "oracle": "Oracle",
-    "presidio": "Presidio",
-    "zeroshot-salamandra-2b-4bit-fewshot": "Salamandra-2B\n(zero-shot)",
-    "qlora-best": "QLoRA Best\n(4-bit + LoRA)",
-    "finetuned-bf16": "Finetuned\n(bf16)",
-    "finetuned-8bit": "Finetuned\n(8-bit)",
-    "finetuned-4bit": "Finetuned\n(4-bit fused)",
-}
 
 QUANT_SYSTEMS: tuple[str, ...] = (
     "finetuned-bf16",
@@ -163,11 +154,13 @@ def build_report(by_split: dict[str, list[dict]], figure_rel_dir: str = "figures
         "",
         "## Figures",
         "",
-        f"![F1 by System on Test Set]({figure_rel_dir}/f1_by_system.png)",
+        f"![Accuracy versus Presidio]({figure_rel_dir}/accuracy.png)",
         "",
-        f"![Per-Language Exact F1 Heatmap]({figure_rel_dir}/lang_heatmap.png)",
+        f"![False alarms on digit-heavy texts]({figure_rel_dir}/false_alarms.png)",
         "",
-        f"![Quantization Trade-off]({figure_rel_dir}/quantization_tradeoff.png)",
+        f"![Accuracy by language]({figure_rel_dir}/languages.png)",
+        "",
+        f"![Deployment trade-off]({figure_rel_dir}/deployment.png)",
     ]
 
     if "test" in by_split:
@@ -256,193 +249,3 @@ def build_report(by_split: dict[str, list[dict]], figure_rel_dir: str = "figures
         )
 
     return "\n".join(sections) + "\n"
-
-
-def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list[Path]:
-    """Render 1200px-wide LinkedIn-ready PNG figures into figures_dir."""
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    import numpy as np
-
-    figures_dir.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update(
-        {
-            "font.size": 11,
-            "axes.titlesize": 14,
-            "axes.titleweight": "bold",
-            "axes.labelsize": 12,
-            "axes.edgecolor": "#CBD5E1",
-            "axes.linewidth": 0.8,
-            "figure.facecolor": "white",
-            "axes.facecolor": "white",
-        }
-    )
-
-    written: list[Path] = []
-    test_res = by_split.get("test", [])
-    if not test_res:
-        return written
-
-    # 1. F1 by system (Exact & Partial) on test split
-    oracle = next((r for r in test_res if r["meta"]["system"] == "oracle"), None)
-    non_oracle = [r for r in test_res if r["meta"]["system"] != "oracle"]
-    if non_oracle:
-        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
-        labels = [SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]) for r in non_oracle]
-        exact_f1 = [r["metrics"]["exact"]["ALL"]["f1"] or 0.0 for r in non_oracle]
-        partial_f1 = [r["metrics"]["partial"]["ALL"]["f1"] or 0.0 for r in non_oracle]
-        x = np.arange(len(labels))
-        width = 0.36
-
-        b1 = ax.bar(x - width / 2, exact_f1, width, label="Exact F1", color="#1D4ED8")
-        b2 = ax.bar(x + width / 2, partial_f1, width, label="Partial F1", color="#60A5FA")
-
-        for bars in (b1, b2):
-            for bar in bars:
-                h = bar.get_height()
-                ax.annotate(
-                    f"{h:.3f}",
-                    xy=(bar.get_x() + bar.get_width() / 2, h),
-                    xytext=(0, 4),
-                    textcoords="offset points",
-                    ha="center",
-                    va="bottom",
-                    fontsize=9,
-                    fontweight="bold",
-                )
-
-        if oracle is not None and oracle["metrics"]["exact"]["ALL"]["f1"] is not None:
-            o_f1 = oracle["metrics"]["exact"]["ALL"]["f1"]
-            ax.axhline(
-                o_f1,
-                color="#64748B",
-                linestyle="--",
-                linewidth=1.2,
-                label=f"Oracle ceiling ({o_f1:.3f})",
-            )
-
-        ax.set_ylabel("F1 Score")
-        ax.set_title("Multilingual GDPR PII Redaction — F1 by System (Test Split, n=1000)")
-        ax.set_xticks(x)
-        ax.set_xticklabels(labels)
-        ax.set_ylim(0, 1.08)
-        ax.grid(axis="y", linestyle=":", alpha=0.6)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.legend(frameon=False, loc="upper left")
-        fig.tight_layout()
-
-        p1 = figures_dir / "f1_by_system.png"
-        fig.savefig(p1, dpi=120)
-        plt.close(fig)
-        written.append(p1)
-
-    # 2. Per-language Exact F1 heatmap
-    if non_oracle:
-        lang_keys = [k for k in non_oracle[0]["metrics"]["exact"] if k.startswith("lang:")]
-        matrix = np.array(
-            [[r["metrics"]["exact"][k]["f1"] or 0.0 for k in lang_keys] for r in non_oracle]
-        )
-        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
-        im = ax.imshow(matrix, cmap="YlGnBu", vmin=0.0, vmax=0.85, aspect="auto")
-
-        x_labels = [
-            f"{k.removeprefix('lang:').upper()}\n(n={non_oracle[0]['metrics']['exact'][k]['support']})"
-            for k in lang_keys
-        ]
-        y_labels = [
-            SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]).replace("\n", " ")
-            for r in non_oracle
-        ]
-        ax.set_xticks(np.arange(len(lang_keys)))
-        ax.set_xticklabels(x_labels)
-        ax.set_yticks(np.arange(len(non_oracle)))
-        ax.set_yticklabels(y_labels)
-        ax.set_title("Per-Language Exact F1 on Test Split (DE / FR / IT / ES)")
-
-        for i in range(matrix.shape[0]):
-            for j in range(matrix.shape[1]):
-                val = matrix[i, j]
-                text_color = "white" if val > 0.5 else "#0F172A"
-                ax.text(
-                    j,
-                    i,
-                    f"{val:.3f}",
-                    ha="center",
-                    va="center",
-                    color=text_color,
-                    fontsize=11,
-                    fontweight="bold",
-                )
-
-        cbar = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.03)
-        cbar.set_label("Exact F1")
-        fig.tight_layout()
-
-        p2 = figures_dir / "lang_heatmap.png"
-        fig.savefig(p2, dpi=120)
-        plt.close(fig)
-        written.append(p2)
-
-    # 3. Quantization trade-off (Exact F1 vs Median tok/s, bubble = Peak GB)
-    quant_res = [r for r in test_res if r["meta"]["system"] in QUANT_SYSTEMS]
-    if quant_res:
-        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
-        colors = {
-            "finetuned-bf16": "#64748B",
-            "finetuned-8bit": "#0284C7",
-            "finetuned-4bit": "#D97706",
-            "qlora-best": "#16A34A",
-        }
-        offsets = {
-            "finetuned-bf16": (-25, -58),
-            "finetuned-8bit": (-40, -68),
-            "qlora-best": (22, 22),
-            "finetuned-4bit": (-155, 24),
-        }
-        for r in quant_res:
-            name = r["meta"]["system"]
-            tps = r["perf"]["median_generation_tps"] or 0.0
-            f1 = r["metrics"]["exact"]["ALL"]["f1"] or 0.0
-            mem = r["perf"]["max_peak_memory_gb"] or 1.0
-            ax.scatter(
-                tps,
-                f1,
-                s=mem * 220,
-                color=colors.get(name, "#1D4ED8"),
-                alpha=0.82,
-                edgecolors="#0F172A",
-                linewidth=1.2,
-                zorder=3,
-            )
-            label = SYSTEM_LABELS.get(name, name).replace("\n", " ")
-            dx, dy = offsets.get(name, (10, 10))
-            ax.annotate(
-                f"{label}\nF1={f1:.3f} | {tps:.1f} tok/s | {mem:.2f} GB",
-                xy=(tps, f1),
-                xytext=(dx, dy),
-                textcoords="offset points",
-                fontsize=9.5,
-                fontweight="bold",
-                arrowprops={"arrowstyle": "-", "color": "#64748B", "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.35", "fc": "white", "ec": "#CBD5E1", "alpha": 0.95},
-                zorder=4,
-            )
-
-        ax.set_xlabel("Median Generation Throughput (tokens / sec)")
-        ax.set_ylabel("Exact F1 (Test Split)")
-        ax.set_title("Quantization Trade-off on Apple Silicon (Bubble Size = Peak Memory GB)")
-        ax.grid(True, linestyle=":", alpha=0.6)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.margins(x=0.22, y=0.25)
-        fig.tight_layout()
-
-        p3 = figures_dir / "quantization_tradeoff.png"
-        fig.savefig(p3, dpi=120)
-        plt.close(fig)
-        written.append(p3)
-
-    return written
