@@ -10,7 +10,9 @@ from eu_pii_guard.evaluation.report import (
 )
 
 
-def _fake_result(system: str, split: str = "test", f1: float = 0.55, tps: float = 40.0, mem: float = 2.0) -> dict:
+def _fake_result(
+    system: str, split: str = "test", f1: float = 0.55, tps: float = 40.0, mem: float = 2.0
+) -> dict:
     return {
         "meta": {
             "system": system,
@@ -23,14 +25,62 @@ def _fake_result(system: str, split: str = "test", f1: float = 0.55, tps: float 
         },
         "metrics": {
             "exact": {
-                "ALL": {"precision": f1, "recall": f1, "f1": f1, "tp": 10, "fp": 2, "fn": 2, "support": 12},
-                "lang:de": {"precision": f1, "recall": f1, "f1": f1, "tp": 5, "fp": 1, "fn": 1, "support": 6},
-                "lang:fr": {"precision": None, "recall": None, "f1": None, "tp": 0, "fp": 0, "fn": 0, "support": 0},
-                "type:PERSON": {"precision": f1, "recall": f1, "f1": f1, "tp": 10, "fp": 2, "fn": 2, "support": 12},
-                "type:IBAN": {"precision": None, "recall": None, "f1": None, "tp": 0, "fp": 0, "fn": 0, "support": 0},
+                "ALL": {
+                    "precision": f1,
+                    "recall": f1,
+                    "f1": f1,
+                    "tp": 10,
+                    "fp": 2,
+                    "fn": 2,
+                    "support": 12,
+                },
+                "lang:de": {
+                    "precision": f1,
+                    "recall": f1,
+                    "f1": f1,
+                    "tp": 5,
+                    "fp": 1,
+                    "fn": 1,
+                    "support": 6,
+                },
+                "lang:fr": {
+                    "precision": None,
+                    "recall": None,
+                    "f1": None,
+                    "tp": 0,
+                    "fp": 0,
+                    "fn": 0,
+                    "support": 0,
+                },
+                "type:PERSON": {
+                    "precision": f1,
+                    "recall": f1,
+                    "f1": f1,
+                    "tp": 10,
+                    "fp": 2,
+                    "fn": 2,
+                    "support": 12,
+                },
+                "type:IBAN": {
+                    "precision": None,
+                    "recall": None,
+                    "f1": None,
+                    "tp": 0,
+                    "fp": 0,
+                    "fn": 0,
+                    "support": 0,
+                },
             },
             "partial": {
-                "ALL": {"precision": f1 + 0.1, "recall": f1 + 0.1, "f1": f1 + 0.1, "tp": 11, "fp": 1, "fn": 1, "support": 12},
+                "ALL": {
+                    "precision": f1 + 0.1,
+                    "recall": f1 + 0.1,
+                    "f1": f1 + 0.1,
+                    "tp": 11,
+                    "fp": 1,
+                    "fn": 1,
+                    "support": 12,
+                },
             },
         },
         "errors": {"parse_failure_rate": 0.0, "hallucinated_items": 0, "invalid_items": 0},
