@@ -7,14 +7,13 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
 
 import gradio as gr
 
-from eu_pii_guard.cli import DEFAULT_MODEL, _resolve_adapter
 from eu_pii_guard.infer.highlight import spans_to_highlighted
-from eu_pii_guard.infer.predict import GenerateFn, Generation, mlx_generator, predict
+from eu_pii_guard.infer.loading import BACKENDS, Backend, default_backend, load_generator
+from eu_pii_guard.infer.predict import GenerateFn, Generation, predict
 from eu_pii_guard.infer.redact import redact
 
 EXAMPLES: list[list[str]] = [
@@ -59,11 +58,11 @@ COLOR_MAP: dict[str, str] = {
 
 
 def single_thread_generator(
-    model_path: str, adapter_path: str | None, max_tokens: int = 512
+    model: str | None, adapter: str | None, max_tokens: int, backend: Backend
 ) -> GenerateFn:
     # MLX streams are thread-local: loading and generation must share one thread.
-    executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="mlx")
-    inner = executor.submit(mlx_generator, model_path, adapter_path, max_tokens).result()
+    executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="model")
+    inner = executor.submit(load_generator, model, adapter, max_tokens, backend).result()
 
     def generate(messages: list[dict[str, str]], prefill: str = "") -> Generation:
         return executor.submit(inner, messages, prefill).result()
@@ -71,8 +70,14 @@ def single_thread_generator(
     return generate
 
 
-def build_demo(model_path: str, adapter_path: str | None, max_tokens: int = 512) -> gr.Blocks:
-    generate = single_thread_generator(model_path, adapter_path, max_tokens)
+def build_demo(
+    model: str | None = None,
+    adapter: str | None = None,
+    max_tokens: int = 512,
+    backend: Backend | None = None,
+) -> gr.Blocks:
+    backend = backend or default_backend()
+    generate = single_thread_generator(model, adapter, max_tokens, backend)
 
     def run_redaction(text: str):
         if not text.strip():
@@ -88,14 +93,14 @@ def build_demo(model_path: str, adapter_path: str | None, max_tokens: int = 512)
             f"**Latency:** {elapsed_ms:.0f} ms &nbsp;|&nbsp; "
             f"**Throughput:** {g.generation_tps:.1f} tok/s &nbsp;|&nbsp; "
             f"**Peak Memory:** {g.peak_memory_gb:.2f} GB &nbsp;|&nbsp; "
-            f"**Mode:** 100% Offline (Apple MLX)"
+            f"**Backend:** {backend}"
         )
         return highlighted, redacted, stats
 
     with gr.Blocks(title="eu-pii-guard — Offline GDPR PII Redaction") as demo:
         gr.Markdown(
             "# eu-pii-guard — Offline Sovereign GDPR PII Redaction\n"
-            "Fine-tuned **Salamandra-2B** running 100% locally on Apple Silicon via MLX "
+            "Fine-tuned **Salamandra-2B** running locally on your machine "
             "with zero data egress."
         )
         with gr.Row():
@@ -114,7 +119,7 @@ def build_demo(model_path: str, adapter_path: str | None, max_tokens: int = 512)
                     show_legend=True,
                 )
                 redacted_out = gr.Textbox(label="Redacted Output", lines=4)
-        stats_md = gr.Markdown("Ready — running locally with `HF_HUB_OFFLINE=1`.")
+        stats_md = gr.Markdown(f"Ready — running locally ({backend} backend).")
 
         gr.Examples(
             examples=EXAMPLES,
@@ -133,14 +138,14 @@ def build_demo(model_path: str, adapter_path: str | None, max_tokens: int = 512)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Launch the offline eu-pii-guard Gradio demo.")
-    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--model", default=None, help="Local directory or Hub repo id.")
     parser.add_argument("--adapter", default=None)
+    parser.add_argument("--backend", choices=BACKENDS, default=None)
     parser.add_argument("--max-tokens", type=int, default=512)
     parser.add_argument("--port", type=int, default=7860)
     args = parser.parse_args()
 
-    adapter = _resolve_adapter(args.model, args.adapter)
-    demo = build_demo(args.model, adapter, args.max_tokens)
+    demo = build_demo(args.model, args.adapter, args.max_tokens, args.backend)
     demo.launch(server_name="127.0.0.1", server_port=args.port, share=False)
 
 

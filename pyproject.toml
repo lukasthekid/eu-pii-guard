@@ -5,9 +5,10 @@ description = "A sovereign EU LLM fine-tuned on a MacBook to redact GDPR persona
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "datasets>=3.0",
-    "faker>=30.0",
-    "mlx-lm>=0.32",
+    "huggingface-hub>=0.25",
+    "mlx-lm>=0.32; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "torch>=2.4; sys_platform != 'darwin' or platform_machine != 'arm64'",
+    "transformers>=4.45",
 ]
 
 [project.scripts]
@@ -21,9 +22,14 @@ baselines = [
 demo = [
     "gradio>=5.0",
 ]
+transformers = [
+    "torch>=2.4",
+]
 
 [dependency-groups]
 dev = [
+    "datasets>=3.0",
+    "faker>=30.0",
     "matplotlib>=3.11.2",
     "pytest>=8.0",
     "ruff>=0.6",

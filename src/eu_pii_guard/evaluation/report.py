@@ -59,15 +59,10 @@ def load_results_by_split(results_dir: Path) -> dict[str, list[dict]]:
     for path in sorted(results_dir.glob("*/*.json")):
         result = load_reportable(path)
         by_split[result["meta"]["split"]].append(result)
-    return {
-        split: sorted(items, key=_system_sort_key)
-        for split, items in sorted(by_split.items())
-    }
+    return {split: sorted(items, key=_system_sort_key) for split, items in sorted(by_split.items())}
 
 
-def breakdown_with_support_table(
-    results: Sequence[dict], prefix: str, mode: str = "exact"
-) -> str:
+def breakdown_with_support_table(results: Sequence[dict], prefix: str, mode: str = "exact") -> str:
     """Markdown table of per-language or per-type F1 with gold support counts."""
     if not results:
         return ""
@@ -158,9 +153,7 @@ def quantization_table(by_split: dict[str, list[dict]]) -> str:
     return "\n".join(lines)
 
 
-def build_report(
-    by_split: dict[str, list[dict]], figure_rel_dir: str = "figures"
-) -> str:
+def build_report(by_split: dict[str, list[dict]], figure_rel_dir: str = "figures") -> str:
     """Build the full deterministic markdown report from grouped results."""
     sections: list[str] = [
         "# Benchmark Results",
@@ -199,9 +192,7 @@ def build_report(
             ]
         )
 
-    if "test" in by_split and any(
-        r["meta"]["system"] in QUANT_SYSTEMS for r in by_split["test"]
-    ):
+    if "test" in by_split and any(r["meta"]["system"] in QUANT_SYSTEMS for r in by_split["test"]):
         sections.extend(
             [
                 "",
@@ -267,9 +258,7 @@ def build_report(
     return "\n".join(sections) + "\n"
 
 
-def generate_figures(
-    by_split: dict[str, list[dict]], figures_dir: Path
-) -> list[Path]:
+def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list[Path]:
     """Render 1200px-wide LinkedIn-ready PNG figures into figures_dir."""
     import matplotlib
 
@@ -301,10 +290,7 @@ def generate_figures(
     non_oracle = [r for r in test_res if r["meta"]["system"] != "oracle"]
     if non_oracle:
         fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
-        labels = [
-            SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"])
-            for r in non_oracle
-        ]
+        labels = [SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]) for r in non_oracle]
         exact_f1 = [r["metrics"]["exact"]["ALL"]["f1"] or 0.0 for r in non_oracle]
         partial_f1 = [r["metrics"]["partial"]["ALL"]["f1"] or 0.0 for r in non_oracle]
         x = np.arange(len(labels))
@@ -355,14 +341,9 @@ def generate_figures(
 
     # 2. Per-language Exact F1 heatmap
     if non_oracle:
-        lang_keys = [
-            k for k in non_oracle[0]["metrics"]["exact"] if k.startswith("lang:")
-        ]
+        lang_keys = [k for k in non_oracle[0]["metrics"]["exact"] if k.startswith("lang:")]
         matrix = np.array(
-            [
-                [r["metrics"]["exact"][k]["f1"] or 0.0 for k in lang_keys]
-                for r in non_oracle
-            ]
+            [[r["metrics"]["exact"][k]["f1"] or 0.0 for k in lang_keys] for r in non_oracle]
         )
         fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
         im = ax.imshow(matrix, cmap="YlGnBu", vmin=0.0, vmax=0.85, aspect="auto")

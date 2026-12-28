@@ -2,13 +2,13 @@ import io
 import json
 from pathlib import Path
 
-from eu_pii_guard.cli import DEFAULT_ADAPTER, DEFAULT_MODEL, run
+from eu_pii_guard.cli import run
 from eu_pii_guard.infer.predict import Generation
 
 
-def _make_fake_factory(entities_json: str, calls: list[tuple[str, str | None, int]]):
-    def factory(model: str, adapter: str | None, max_tokens: int):
-        calls.append((model, adapter, max_tokens))
+def _make_fake_factory(entities_json: str, calls: list[tuple]):
+    def factory(model, adapter, max_tokens, backend):
+        calls.append((model, adapter, max_tokens, backend))
 
         def generate(messages: list[dict[str, str]], prefill: str = "") -> Generation:
             return Generation(
@@ -26,7 +26,7 @@ def _make_fake_factory(entities_json: str, calls: list[tuple[str, str | None, in
 
 
 def test_redact_stdin_plain_text():
-    calls: list[tuple[str, str | None, int]] = []
+    calls: list[tuple] = []
     factory = _make_fake_factory(
         '[{"type": "PERSON", "text": "Anna Weber"}, {"type": "EMAIL", "text": "anna@example.de"}]',
         calls,
@@ -40,11 +40,11 @@ def test_redact_stdin_plain_text():
     )
     assert code == 0
     assert out.getvalue() == "Kontakt: [PERSON] ([EMAIL])\n"
-    assert calls == [(DEFAULT_MODEL, DEFAULT_ADAPTER, 512)]
+    assert calls == [(None, None, 512, None)]
 
 
 def test_redact_stdin_json():
-    calls: list[tuple[str, str | None, int]] = []
+    calls: list[tuple] = []
     factory = _make_fake_factory('[{"type": "PERSON", "text": "Lukas"}]', calls)
     out = io.StringIO()
     code = run(
@@ -62,7 +62,7 @@ def test_redact_stdin_json():
 def test_redact_from_file_and_custom_model_without_adapter(tmp_path: Path):
     sample = tmp_path / "note.txt"
     sample.write_text("Email: info@example.eu\n", encoding="utf-8")
-    calls: list[tuple[str, str | None, int]] = []
+    calls: list[tuple] = []
     factory = _make_fake_factory('[{"type": "EMAIL", "text": "info@example.eu"}]', calls)
     out = io.StringIO()
     code = run(
@@ -72,19 +72,19 @@ def test_redact_from_file_and_custom_model_without_adapter(tmp_path: Path):
     )
     assert code == 0
     assert out.getvalue() == "Email: [EMAIL]\n"
-    assert calls == [("models/finetuned-8bit", None, 256)]
+    assert calls == [("models/finetuned-8bit", None, 256, None)]
 
 
 def test_redact_explicit_adapter_override():
-    calls: list[tuple[str, str | None, int]] = []
+    calls: list[tuple] = []
     factory = _make_fake_factory("[]", calls)
     out = io.StringIO()
     code = run(
-        ["redact", "--model", "models/custom", "--adapter", "adapters/custom"],
+        ["redact", "--model", "models/custom", "--adapter", "adapters/custom", "--backend", "mlx"],
         stdin=io.StringIO("Keine PII hier."),
         stdout=out,
         generator_factory=factory,
     )
     assert code == 0
     assert out.getvalue() == "Keine PII hier.\n"
-    assert calls == [("models/custom", "adapters/custom", 512)]
+    assert calls == [("models/custom", "adapters/custom", 512, "mlx")]

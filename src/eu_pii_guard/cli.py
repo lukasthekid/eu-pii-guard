@@ -9,13 +9,11 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TextIO
 
-from eu_pii_guard.infer.predict import GenerateFn, mlx_generator, predict
+from eu_pii_guard.infer.loading import BACKENDS, DEFAULT_REPOS, load_generator
+from eu_pii_guard.infer.predict import GenerateFn, predict
 from eu_pii_guard.infer.redact import redact
 
-DEFAULT_MODEL = "models/salamandra-2b-4bit"
-DEFAULT_ADAPTER = "adapters/best"
-
-GeneratorFactory = Callable[[str, str | None, int], GenerateFn]
+GeneratorFactory = Callable[[str | None, str | None, int, str | None], GenerateFn]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,16 +35,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     redact_parser.add_argument(
         "--model",
-        default=DEFAULT_MODEL,
-        help=f"Path to local MLX model directory (default: {DEFAULT_MODEL}).",
+        default=None,
+        help=(
+            "Local model directory or Hugging Face repo id "
+            f"(default: {DEFAULT_REPOS['mlx']} on Apple Silicon, "
+            f"{DEFAULT_REPOS['transformers']} elsewhere)."
+        ),
     )
     redact_parser.add_argument(
         "--adapter",
         default=None,
-        help=(
-            f"Path to local LoRA adapter directory "
-            f"(defaults to {DEFAULT_ADAPTER} when using the default model; pass '' to disable)."
-        ),
+        help="Local LoRA adapter directory (MLX only; bundled adapters load automatically, "
+        "pass '' to disable).",
+    )
+    redact_parser.add_argument(
+        "--backend",
+        choices=BACKENDS,
+        default=None,
+        help="Inference backend (default: mlx on Apple Silicon, transformers elsewhere).",
     )
     redact_parser.add_argument(
         "--max-tokens",
@@ -63,18 +69,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _resolve_adapter(model: str, adapter: str | None) -> str | None:
-    if adapter is not None:
-        return adapter or None
-    return DEFAULT_ADAPTER if model == DEFAULT_MODEL else None
-
-
 def run(
     argv: Sequence[str] | None = None,
     *,
     stdin: TextIO | None = None,
     stdout: TextIO | None = None,
-    generator_factory: GeneratorFactory = mlx_generator,
+    generator_factory: GeneratorFactory = load_generator,
 ) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -83,8 +83,7 @@ def run(
 
     if args.command == "redact":
         text = args.file.read_text(encoding="utf-8") if args.file else in_stream.read()
-        adapter = _resolve_adapter(args.model, args.adapter)
-        generate = generator_factory(args.model, adapter, args.max_tokens)
+        generate = generator_factory(args.model, args.adapter, args.max_tokens, args.backend)
         prediction = predict(text, generate)
         redacted_text = redact(text, prediction.spans)
 

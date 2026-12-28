@@ -17,7 +17,11 @@ def main() -> None:
 
     by_split = load_results_by_split(args.results_dir)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    rel_fig_dir = args.figures_dir.name if args.figures_dir.parent == args.output.parent else str(args.figures_dir)
+    rel_fig_dir = (
+        args.figures_dir.name
+        if args.figures_dir.parent == args.output.parent
+        else str(args.figures_dir)
+    )
     markdown = build_report(by_split, figure_rel_dir=rel_fig_dir)
     args.output.write_text(markdown, encoding="utf-8")
 
