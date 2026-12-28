@@ -38,7 +38,9 @@ uv run python scripts/run_benchmark.py --system zeroshot-salamandra-2b-4bit-fews
 ## Invariants (do not break)
 
 - **Data licence:** ai4privacy is non-commercial. Never commit `data/`, processed JSONL, or
-  weights trained on it. Publishable weights only from a synthetic-only variant.
+  weights to git. Weights trained on it are published only on the Hugging Face Hub, under
+  CC-BY-NC-4.0 with attribution to AI4Privacy (owner's decision, #39), via
+  `scripts/publish_hub.py`. Never label them with a licence that allows commercial use.
 - **Frozen test sets:** `valid`, `test`, `test_synthetic` are fixed by `DATASET_REVISION`, the
   seed and the templates. Any change that alters their sha256 in `docs/data-manifest.json`
   invalidates published numbers — call it out explicitly in the PR.

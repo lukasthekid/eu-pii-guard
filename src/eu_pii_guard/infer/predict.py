@@ -113,6 +113,7 @@ def transformers_generator(model_path: str, max_tokens: int = 512) -> GenerateFn
                 attention_mask=torch.ones_like(input_ids),
                 max_new_tokens=max_tokens,
                 do_sample=False,
+                repetition_penalty=1.0,
                 temperature=None,
                 top_p=None,
                 top_k=None,

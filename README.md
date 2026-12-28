@@ -90,7 +90,7 @@ uv run python scripts/make_report.py
 
 - **Dataset label noise**: `ai4privacy/pii-masking-400k` contains inconsistent boundary annotations across languages, which caps realistic Exact F1 below the `0.999` oracle ceiling.
 - **Entity coverage**: `IP_ADDRESS` has `0` support in the main `test` split and is evaluated only on `test_synthetic` (`n/a` in `test` tables).
-- **Non-commercial training data**: `ai4privacy/pii-masking-400k` carries a custom non-commercial licence; therefore, fine-tuned weights trained on it are not published for commercial use.
+- **Non-commercial training data**: `ai4privacy/pii-masking-400k` carries a custom non-commercial licence, so the published weights are for non-commercial use only (CC-BY-NC-4.0).
 
 ## Docs & Architecture
 
@@ -101,6 +101,7 @@ uv run python scripts/make_report.py
 
 ## Licences
 
-- Code in this repository: MIT.
+- Code in this repository: [MIT](LICENSE).
+- Fine-tuned weights: **CC-BY-NC-4.0**, non-commercial use only, on Hugging Face as [`lukastuwien/eu-pii-guard-salamandra-2b`](https://huggingface.co/lukastuwien/eu-pii-guard-salamandra-2b) (`transformers`) and [`lukastuwien/eu-pii-guard-salamandra-2b-mlx`](https://huggingface.co/lukastuwien/eu-pii-guard-salamandra-2b-mlx) (Apple MLX).
 - Base model: `BSC-LT/salamandra-2b-instruct` (Apache-2.0).
-- Training/eval dataset: `ai4privacy/pii-masking-400k` (custom non-commercial licence; processed data is not committed to this repo).
+- Training/eval dataset: `ai4privacy/pii-masking-400k` by [AI4Privacy](https://huggingface.co/ai4privacy) (custom non-commercial licence; processed data is not committed to this repo). For commercial use of models trained on it, contact licensing@ai4privacy.com.
