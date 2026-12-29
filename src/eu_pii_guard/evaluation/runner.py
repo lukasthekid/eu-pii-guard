@@ -101,7 +101,7 @@ def _errors(records: Sequence[dict]) -> dict:
         "truncation_rate": _round(_ratio(truncations, n)),
         "invalid_items": sum(r["invalid_items"] for r in records),
         "hallucinated_items": sum(len(r["hallucinated"]) for r in records),
-        "duplicate_items": sum(r["duplicate_items"] for r in records),
+        "duplicate_items": sum(r.get("duplicate_items", 0) for r in records),
     }
 
 
