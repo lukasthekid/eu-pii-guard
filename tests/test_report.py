@@ -220,6 +220,13 @@ def test_hybrid_per_type_table_and_report_section():
     assert "## Hybrid Rules + Model Study" in report
 
 
+def test_build_report_adds_gliner_training_note_when_present():
+    by_split = {"test": [_fake_result("gliner", f1=0.60, tps=None, mem=1.8)]}
+    report = build_report(by_split)
+    assert "urchade/synthetic-pii-ner-mistral-v1" in report
+    assert "ai4privacy" in report
+
+
 def test_committed_results_build_deterministically():
     by_split = load_results_by_split(Path("results"))
     assert "test" in by_split

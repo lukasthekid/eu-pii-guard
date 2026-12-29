@@ -22,6 +22,7 @@ Full tables (per-language, per-entity-type, synthetic split, hard negatives, and
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `oracle` (ceiling) | 0.999 | 0.999 | 0.999 | 0.999 | 0.000 | n/a | n/a |
 | `presidio` | 0.178 | 0.281 | 0.151 | 0.216 | 0.000 | n/a | n/a |
+| `gliner` (`gliner_multi_pii-v1`, thr=0.95) | 0.572 | 0.639 | 0.613 | 0.537 | 0.000 | n/a (23.7 ex/s) | 2.90 |
 | `zeroshot-salamandra-2b-4bit-fewshot` | 0.112 | 0.128 | 0.097 | 0.132 | 0.018 | 92.5 | 2.20 |
 | **`qlora-best` (4-bit base + bf16 LoRA)** | **0.557** | **0.576** | **0.620** | **0.505** | **0.000** | **97.3** | **2.31** |
 | `finetuned-bf16` | 0.563 | 0.584 | 0.631 | 0.508 | 0.000 | 44.2 | 4.96 |

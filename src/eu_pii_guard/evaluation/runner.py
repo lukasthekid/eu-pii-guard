@@ -117,19 +117,20 @@ def _mean(values: Sequence[float]) -> float | None:
 def _perf(records: Sequence[dict]) -> dict:
     generated = [r for r in records if r["generation_tokens"] > 0]
     tps = [r["generation_tps"] for r in generated]
+    peaks = [r["peak_memory_gb"] for r in records if r["peak_memory_gb"] > 0]
     latencies = [r["latency_s"] for r in records]
+    total_latency = sum(latencies)
     return {
         "examples_generated": len(generated),
         "median_generation_tps": _round(statistics.median(tps)) if tps else None,
         "mean_generation_tps": _mean(tps),
-        "max_peak_memory_gb": _round(max(r["peak_memory_gb"] for r in generated))
-        if generated
-        else None,
+        "max_peak_memory_gb": _round(max(peaks)) if peaks else None,
         "mean_prompt_tokens": _mean([r["prompt_tokens"] for r in generated]),
         "mean_generation_tokens": _mean([r["generation_tokens"] for r in generated]),
         "median_latency_s": _round(statistics.median(latencies)) if latencies else None,
         "p95_latency_s": _round(_p95(latencies)) if latencies else None,
-        "total_latency_s": _round(sum(latencies)),
+        "total_latency_s": _round(total_latency),
+        "examples_per_sec": _round(_ratio(len(records), total_latency)) if latencies else None,
     }
 
 

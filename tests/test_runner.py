@@ -217,6 +217,24 @@ def test_score_records_perf_ignores_non_generating_systems():
     assert perf["median_latency_s"] is not None
 
 
+def test_score_records_perf_tracks_non_generative_memory_and_throughput():
+    records = [
+        {
+            **example_record(
+                make_example(uid=f"u{i}"),
+                make_prediction(generation=Generation("", 0, 0, 0.0, 1.8 + 0.1 * i, None)),
+                latency_s=0.05,
+            )
+        }
+        for i in range(4)
+    ]
+    perf = score_records(records)["perf"]
+    assert perf["examples_generated"] == 0
+    assert perf["median_generation_tps"] is None
+    assert perf["max_peak_memory_gb"] == 2.1
+    assert perf["examples_per_sec"] == 20.0
+
+
 def test_score_records_perf_aggregates():
     examples = [make_example(uid=str(i)) for i in range(3)]
     generations = {
