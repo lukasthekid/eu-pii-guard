@@ -7,6 +7,17 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from eu_pii_guard.evaluation.compare import _fmt, _header, _row, load_reportable, summary_table
+from eu_pii_guard.evaluation.errors import NONE
+
+ERRORS_SUFFIX = ".errors.json"
+ERROR_LABELS: dict[str, str] = {
+    "missed": "Missed",
+    "boundary": "Boundary",
+    "wrong_type": "Wrong type",
+    "wrong_type_and_boundary": "Wrong type + boundary",
+    "spurious": "Spurious",
+    "hallucinated": "Hallucinated",
+}
 
 SYSTEM_ORDER: tuple[str, ...] = (
     "oracle",
@@ -57,9 +68,99 @@ def load_results_by_split(results_dir: Path) -> dict[str, list[dict]]:
     """Load all reportable results JSON files grouped by split in deterministic order."""
     by_split: dict[str, list[dict]] = defaultdict(list)
     for path in sorted(results_dir.glob("*/*.json")):
+        if path.name.endswith(ERRORS_SUFFIX):
+            continue
         result = load_reportable(path)
         by_split[result["meta"]["split"]].append(result)
     return {split: sorted(items, key=_system_sort_key) for split, items in sorted(by_split.items())}
+
+
+def load_error_reports(results_dir: Path, split: str) -> list[dict]:
+    """Load reportable `<system>/<split>.errors.json` files in system order."""
+    reports = [load_reportable(p) for p in sorted(results_dir.glob(f"*/{split}{ERRORS_SUFFIX}"))]
+    return sorted(reports, key=_system_sort_key)
+
+
+def error_totals_table(reports: Sequence[dict]) -> str:
+    """Per-system exact-match errors split by cause; FN and FP reconcile with the metrics."""
+    lines = _header(["System", "FN", "FP", *ERROR_LABELS.values()])
+    for report in reports:
+        t = report["errors"]["totals"]
+        paired = t["boundary"] + t["wrong_type"] + t["wrong_type_and_boundary"]
+        lines.append(
+            _row(
+                [
+                    report["meta"]["system"],
+                    str(t["missed"] + paired),
+                    str(t["spurious"] + t["hallucinated"] + paired),
+                    *(str(t[c]) for c in ERROR_LABELS),
+                ]
+            )
+        )
+    return "\n".join(lines)
+
+
+def error_breakdown_table(report: dict, key: str, label: str) -> str:
+    """One system's errors by type, language or length bucket."""
+    rows = report["errors"][key]
+    with_examples = key == "by_length"
+    lines = _header([label, *(["Examples"] if with_examples else []), *ERROR_LABELS.values()])
+    for name, row in rows.items():
+        examples = [str(row["examples"])] if with_examples else []
+        lines.append(_row([name, *examples, *(str(row[c]) for c in ERROR_LABELS)]))
+    return "\n".join(lines)
+
+
+def confusion_table(report: dict) -> str:
+    """Gold type (rows) vs predicted type (columns); NONE marks a missed or spurious side."""
+    confusion = report["errors"]["confusion"]
+    labels = sorted({*confusion, *(p for row in confusion.values() for p in row)} - {NONE})
+    labels.append(NONE)
+    lines = _header(["Gold \\ Predicted", *labels])
+    for gold in labels:
+        row = confusion.get(gold, {})
+        lines.append(_row([gold, *(str(row.get(pred, 0)) for pred in labels)]))
+    return "\n".join(lines)
+
+
+def error_analysis_sections(reports: Sequence[dict]) -> list[str]:
+    split = reports[0]["meta"]["split"]
+    sections = [
+        "",
+        f"## Error Analysis (`{split}`)",
+        "",
+        (
+            "Exact-match errors by cause (`scripts/analyze_errors.py`). A boundary or wrong-type "
+            "error is one gold span paired with one overlapping prediction, so it counts once as "
+            "FN and once as FP. Missed = FN with no overlapping prediction; spurious = aligned "
+            "FP with no overlapping gold; hallucinated = text not found in the input."
+        ),
+        "",
+        error_totals_table(reports),
+    ]
+    for report in reports:
+        system = report["meta"]["system"]
+        sections.extend(
+            [
+                "",
+                f"### By Entity Type: {system}",
+                "",
+                error_breakdown_table(report, "by_type", "Gold / predicted type"),
+                "",
+                f"### By Language: {system}",
+                "",
+                error_breakdown_table(report, "by_language", "Language"),
+                "",
+                f"### By Text Length: {system}",
+                "",
+                error_breakdown_table(report, "by_length", "Text chars"),
+                "",
+                f"### Confusion Matrix: {system}",
+                "",
+                confusion_table(report),
+            ]
+        )
+    return sections
 
 
 def breakdown_with_support_table(results: Sequence[dict], prefix: str, mode: str = "exact") -> str:
@@ -153,7 +254,11 @@ def quantization_table(by_split: dict[str, list[dict]]) -> str:
     return "\n".join(lines)
 
 
-def build_report(by_split: dict[str, list[dict]], figure_rel_dir: str = "figures") -> str:
+def build_report(
+    by_split: dict[str, list[dict]],
+    figure_rel_dir: str = "figures",
+    error_reports: Sequence[dict] = (),
+) -> str:
     """Build the full deterministic markdown report from grouped results."""
     sections: list[str] = [
         "# Benchmark Results",
@@ -254,6 +359,9 @@ def build_report(by_split: dict[str, list[dict]], figure_rel_dir: str = "figures
                 summary_table(valid_res),
             ]
         )
+
+    if error_reports:
+        sections.extend(error_analysis_sections(error_reports))
 
     return "\n".join(sections) + "\n"
 

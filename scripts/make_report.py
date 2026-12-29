@@ -5,7 +5,12 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from eu_pii_guard.evaluation.report import build_report, generate_figures, load_results_by_split
+from eu_pii_guard.evaluation.report import (
+    build_report,
+    generate_figures,
+    load_error_reports,
+    load_results_by_split,
+)
 
 
 def main() -> None:
@@ -22,7 +27,8 @@ def main() -> None:
         if args.figures_dir.parent == args.output.parent
         else str(args.figures_dir)
     )
-    markdown = build_report(by_split, figure_rel_dir=rel_fig_dir)
+    error_reports = load_error_reports(args.results_dir, "valid")
+    markdown = build_report(by_split, figure_rel_dir=rel_fig_dir, error_reports=error_reports)
     args.output.write_text(markdown, encoding="utf-8")
 
     written = generate_figures(by_split, args.figures_dir)
