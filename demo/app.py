@@ -101,11 +101,16 @@ def build_demo(
         )
         return highlighted, redacted, stats
 
+    subtitle = (
+        "Deterministic rules + fine-tuned **Salamandra-2B**"
+        if use_rules
+        else "Fine-tuned **Salamandra-2B** (LLM only)"
+    )
+
     with gr.Blocks(title="redaktPII — Offline GDPR PII Redaction") as demo:
         gr.Markdown(
-            "# redaktPII — Offline Sovereign GDPR PII Redaction\n"
-            "Deterministic rules + fine-tuned **Salamandra-2B** running locally on your machine "
-            "with zero data egress."
+            f"# redaktPII — Offline Sovereign GDPR PII Redaction\n"
+            f"{subtitle} running locally on your machine with zero data egress."
         )
         with gr.Row():
             with gr.Column(scale=1):
@@ -123,7 +128,9 @@ def build_demo(
                     show_legend=True,
                 )
                 redacted_out = gr.Textbox(label="Redacted Output", lines=4)
-        stats_md = gr.Markdown(f"Ready — running locally ({backend} backend).")
+        stats_md = gr.Markdown(
+            f"Ready — running locally in **{mode_label}** mode ({backend} backend)."
+        )
 
         gr.Examples(
             examples=EXAMPLES,

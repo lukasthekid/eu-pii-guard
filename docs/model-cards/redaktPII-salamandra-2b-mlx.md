@@ -80,11 +80,14 @@ Span-level scores on 1,000 held-out multilingual examples (`test` split), measur
 | Merged 8-bit | 0.557 | 0.577 | 74.7 | 3.01 GB |
 | Merged and re-quantized 4-bit | 0.476 | 0.494 | 139.8 | 1.97 GB |
 | **This repo alone: 4-bit base + bf16 adapter** | **0.557** | **0.576** | **97.3** | **2.31 GB** |
-| **redaktPII CLI default (this repo + deterministic rules)** | **0.616** | **0.641** | **63.9** | **2.31 GB** |
+| **redaktPII CLI default (this repo + deterministic rules)** | **0.616** | **0.641** | **63.9\*** | **2.31 GB** |
+
+*\*Same MLX generation call plus sub-millisecond regex rules; `63.9` vs `97.3` tok/s on `test` reflects laptop thermal variance across separate runs (`91.8` tok/s on `test_synthetic`, `104.0` tok/s on `test_hard_negatives`).*
 
 | Language | DE | FR | IT | ES |
 |---|---:|---:|---:|---:|
-| Exact F1 | 0.550 | 0.536 | 0.528 | 0.613 |
+| Exact F1 (model alone) | 0.550 | 0.536 | 0.528 | 0.613 |
+| Exact F1 (CLI default: MLX + rules) | 0.618 | 0.600 | 0.584 | 0.662 |
 
 On 200 synthetic texts full of digit-heavy URLs, this model produced **0 false positives inside URLs**, versus 156 for Presidio (121 of them flagged as `PHONE`). Full tables are in the [benchmark report](https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md).
 

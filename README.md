@@ -27,10 +27,12 @@ Full tables (per-language, per-entity-type, synthetic split, hard negatives, err
 | `zeroshot-salamandra-2b-4bit-fewshot` | 0.112 | 0.128 | 0.097 | 0.132 | 0.018 | 92.5 | 2.20 |
 | `zeroshot-mistral-7b-4bit` | 0.413 | 0.450 | 0.335 | 0.538 | 0.010 | 36.4 | 4.85 |
 | `qlora-best` (4-bit base + bf16 LoRA) | 0.557 | 0.576 | 0.620 | 0.505 | 0.000 | 97.3 | 2.31 |
-| **`hybrid-qlora-best` (`redaktPII`: rules + QLoRA)** | **0.616** | **0.641** | **0.658** | **0.579** | **0.000** | **63.9** | **2.31** |
+| **`hybrid-qlora-best` (`redaktPII`: rules + QLoRA)** | **0.616** | **0.641** | **0.658** | **0.579** | **0.000** | **63.9\*** | **2.31** |
 | `finetuned-bf16` | 0.563 | 0.584 | 0.631 | 0.508 | 0.000 | 44.2 | 4.96 |
 | `finetuned-8bit` | 0.557 | 0.577 | 0.621 | 0.504 | 0.000 | 74.7 | 3.01 |
 | `finetuned-4bit` (fused) | 0.476 | 0.494 | 0.660 | 0.372 | 0.000 | 139.8 | 1.97 |
+
+*\*`hybrid-qlora-best` runs the exact same MLX LLM generation as `qlora-best` plus sub-millisecond regex rules; the lower `63.9` vs `97.3` tok/s on `test` reflects laptop thermal throttling across separate runs (`hybrid-qlora-best` measured `91.8` tok/s on `test_synthetic` and `104.0` tok/s on `test_hard_negatives`).*
 
 ### Quantization Trade-off
 
@@ -48,6 +50,7 @@ Inspired by real-world PII guardrails flagging numeric IDs inside URLs (e.g. `ht
 
 - **`presidio`**: `156` false positives inside URLs (`121` flagged as `PHONE`).
 - **`qlora-best`**: `0` false positives inside URLs — despite never seeing digit-heavy URLs during training.
+- **`hybrid-qlora-best` (`redaktPII` default)**: `0` false positives inside URLs (`0.924` Exact F1, `12` total FPs vs `19` for `qlora-best` alone).
 - **`gliner`**: `0` false positives overall (`0.998` Exact F1).
 
 ## Quickstart (100% Offline)

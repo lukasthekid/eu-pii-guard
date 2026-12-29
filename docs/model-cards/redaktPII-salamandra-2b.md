@@ -85,7 +85,8 @@ Span-level scores on 1,000 held-out multilingual examples (`test` split). Exact 
 
 | Language | DE | FR | IT | ES |
 |---|---:|---:|---:|---:|
-| Exact F1 | 0.546 | 0.545 | 0.541 | 0.622 |
+| Exact F1 (this bf16 model alone) | 0.546 | 0.545 | 0.541 | 0.622 |
+| Exact F1 (CLI default: MLX + rules) | 0.618 | 0.600 | 0.584 | 0.662 |
 
 The model reaches 0.628 Exact F1 on a 400-example synthetic test set. On 200 synthetic texts full of digit-heavy URLs, the MLX build of this model produced **0 false positives inside URLs**, versus 156 for Presidio (121 of them flagged as `PHONE`). Full per-type tables are in the [benchmark report](https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md).
 
