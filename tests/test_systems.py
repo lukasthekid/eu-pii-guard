@@ -31,7 +31,7 @@ def test_registry_has_six_zero_shot_systems():
     from eu_pii_guard.infer.prompts import PROMPTS
 
     zero_shot = {name: s for name, s in SYSTEMS.items() if name.startswith("zeroshot-")}
-    assert len(zero_shot) == 6
+    assert len(zero_shot) == 7
     for base, model_id in (
         ("salamandra-2b-4bit", "BSC-LT/salamandra-2b-instruct"),
         ("eurollm-1.7b-4bit", "utter-project/EuroLLM-1.7B-Instruct"),

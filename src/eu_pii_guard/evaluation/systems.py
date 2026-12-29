@@ -53,6 +53,14 @@ SYSTEMS: dict[str, System] = {
             quantization="4bit",
             prompt="example",
         ),
+        System(
+            name="zeroshot-mistral-7b-4bit",
+            kind="mlx",
+            model_id="mlx-community/Mistral-7B-Instruct-v0.3-4bit",
+            model_path="models/mistral-7b-4bit",
+            quantization="4bit",
+            prompt="fewshot",
+        ),
         *(
             System(
                 name=f"zeroshot-{base}-{prompt}",
