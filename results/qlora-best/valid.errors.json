@@ -1,0 +1,259 @@
+{
+  "meta": {
+    "schema_version": 1,
+    "system": "qlora-best",
+    "kind": "mlx",
+    "model_id": "BSC-LT/salamandra-2b-instruct",
+    "model_path": "models/salamandra-2b-4bit",
+    "adapter_path": "adapters/best",
+    "quantization": "4bit",
+    "prompt": "example",
+    "model_sha256": "0d06b251c3a78bc69976b4669d249e479671bc84c1b84049ffc02e22c2fec043",
+    "adapter_sha256": "9c95c5e3734ccce283d8a0169a5926b7783b8507412846f5a7413bb19e61fe45",
+    "decoding": "greedy",
+    "max_tokens": 512,
+    "split": "valid",
+    "n": 500,
+    "limit": null,
+    "gold_sha256": "2d252207f0dfd77d848e035ef1837db3e4082c47020adac58fd2d966e9a84b08",
+    "git_sha": "3d71090835822a940ab5ac1a561c2f4085cd305a",
+    "git_dirty": false,
+    "mlx": "0.33.0",
+    "mlx_lm": "0.32.2",
+    "timestamp": "2026-12-29T11:31:06+00:00"
+  },
+  "errors": {
+    "totals": {
+      "missed": 202,
+      "miscopied": 13,
+      "boundary": 12,
+      "wrong_type": 39,
+      "wrong_type_and_boundary": 4,
+      "spurious": 71,
+      "hallucinated": 17
+    },
+    "by_type": {
+      "ADDRESS": {
+        "missed": 46,
+        "miscopied": 0,
+        "boundary": 9,
+        "wrong_type": 5,
+        "wrong_type_and_boundary": 1,
+        "spurious": 6,
+        "hallucinated": 4
+      },
+      "CREDENTIAL": {
+        "missed": 32,
+        "miscopied": 3,
+        "boundary": 1,
+        "wrong_type": 13,
+        "wrong_type_and_boundary": 0,
+        "spurious": 9,
+        "hallucinated": 0
+      },
+      "DATE_OF_BIRTH": {
+        "missed": 14,
+        "miscopied": 0,
+        "boundary": 0,
+        "wrong_type": 0,
+        "wrong_type_and_boundary": 1,
+        "spurious": 1,
+        "hallucinated": 0
+      },
+      "EMAIL": {
+        "missed": 14,
+        "miscopied": 3,
+        "boundary": 0,
+        "wrong_type": 4,
+        "wrong_type_and_boundary": 0,
+        "spurious": 2,
+        "hallucinated": 1
+      },
+      "FINANCIAL_ACCOUNT": {
+        "missed": 13,
+        "miscopied": 0,
+        "boundary": 0,
+        "wrong_type": 0,
+        "wrong_type_and_boundary": 0,
+        "spurious": 10,
+        "hallucinated": 1
+      },
+      "NATIONAL_ID": {
+        "missed": 34,
+        "miscopied": 1,
+        "boundary": 0,
+        "wrong_type": 10,
+        "wrong_type_and_boundary": 1,
+        "spurious": 17,
+        "hallucinated": 0
+      },
+      "PERSON": {
+        "missed": 18,
+        "miscopied": 5,
+        "boundary": 2,
+        "wrong_type": 0,
+        "wrong_type_and_boundary": 0,
+        "spurious": 26,
+        "hallucinated": 11
+      },
+      "PHONE": {
+        "missed": 20,
+        "miscopied": 1,
+        "boundary": 0,
+        "wrong_type": 4,
+        "wrong_type_and_boundary": 1,
+        "spurious": 0,
+        "hallucinated": 0
+      },
+      "TAX_ID": {
+        "missed": 11,
+        "miscopied": 0,
+        "boundary": 0,
+        "wrong_type": 3,
+        "wrong_type_and_boundary": 0,
+        "spurious": 0,
+        "hallucinated": 0
+      }
+    },
+    "by_language": {
+      "de": {
+        "missed": 58,
+        "miscopied": 2,
+        "boundary": 1,
+        "wrong_type": 15,
+        "wrong_type_and_boundary": 0,
+        "spurious": 18,
+        "hallucinated": 0
+      },
+      "es": {
+        "missed": 52,
+        "miscopied": 6,
+        "boundary": 5,
+        "wrong_type": 9,
+        "wrong_type_and_boundary": 1,
+        "spurious": 19,
+        "hallucinated": 11
+      },
+      "fr": {
+        "missed": 46,
+        "miscopied": 2,
+        "boundary": 5,
+        "wrong_type": 7,
+        "wrong_type_and_boundary": 1,
+        "spurious": 20,
+        "hallucinated": 4
+      },
+      "it": {
+        "missed": 46,
+        "miscopied": 3,
+        "boundary": 1,
+        "wrong_type": 8,
+        "wrong_type_and_boundary": 2,
+        "spurious": 14,
+        "hallucinated": 2
+      }
+    },
+    "by_length": {
+      "<100": {
+        "missed": 23,
+        "miscopied": 1,
+        "boundary": 2,
+        "wrong_type": 4,
+        "wrong_type_and_boundary": 0,
+        "spurious": 6,
+        "hallucinated": 0,
+        "examples": 83
+      },
+      "100-199": {
+        "missed": 104,
+        "miscopied": 10,
+        "boundary": 7,
+        "wrong_type": 21,
+        "wrong_type_and_boundary": 4,
+        "spurious": 41,
+        "hallucinated": 10,
+        "examples": 313
+      },
+      "200-399": {
+        "missed": 73,
+        "miscopied": 2,
+        "boundary": 3,
+        "wrong_type": 14,
+        "wrong_type_and_boundary": 0,
+        "spurious": 24,
+        "hallucinated": 7,
+        "examples": 103
+      },
+      "400+": {
+        "missed": 2,
+        "miscopied": 0,
+        "boundary": 0,
+        "wrong_type": 0,
+        "wrong_type_and_boundary": 0,
+        "spurious": 0,
+        "hallucinated": 0,
+        "examples": 1
+      }
+    },
+    "confusion": {
+      "ADDRESS": {
+        "ADDRESS": 48,
+        "NONE": 46,
+        "PERSON": 6
+      },
+      "CREDENTIAL": {
+        "CREDENTIAL": 34,
+        "NONE": 32,
+        "PERSON": 15
+      },
+      "DATE_OF_BIRTH": {
+        "DATE_OF_BIRTH": 7,
+        "NATIONAL_ID": 1,
+        "NONE": 14
+      },
+      "EMAIL": {
+        "ADDRESS": 1,
+        "CREDENTIAL": 2,
+        "EMAIL": 27,
+        "FINANCIAL_ACCOUNT": 1,
+        "NONE": 14
+      },
+      "FINANCIAL_ACCOUNT": {
+        "FINANCIAL_ACCOUNT": 20,
+        "NONE": 13
+      },
+      "NATIONAL_ID": {
+        "CREDENTIAL": 1,
+        "FINANCIAL_ACCOUNT": 2,
+        "NATIONAL_ID": 20,
+        "NONE": 34,
+        "PERSON": 6,
+        "TAX_ID": 3
+      },
+      "NONE": {
+        "ADDRESS": 10,
+        "CREDENTIAL": 9,
+        "DATE_OF_BIRTH": 1,
+        "EMAIL": 3,
+        "FINANCIAL_ACCOUNT": 11,
+        "NATIONAL_ID": 17,
+        "PERSON": 37
+      },
+      "PERSON": {
+        "NONE": 18,
+        "PERSON": 103
+      },
+      "PHONE": {
+        "NONE": 20,
+        "PERSON": 5,
+        "PHONE": 13
+      },
+      "TAX_ID": {
+        "ADDRESS": 1,
+        "FINANCIAL_ACCOUNT": 1,
+        "NATIONAL_ID": 1,
+        "NONE": 11
+      }
+    }
+  }
+}

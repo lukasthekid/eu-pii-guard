@@ -122,3 +122,109 @@ Base-model selection and QLoRA hyperparameter sweep.
 | qlora-r16-lr5e5-l8 | example | 0.436 | 0.455 | 0.493 | 0.390 | 0.002 | 53 | 1 | 111.8 | 2.20 |
 | qlora-r16-lr5e5-l16 | example | 0.532 | 0.560 | 0.515 | 0.550 | 0.004 | 42 | 4 | 94.9 | 2.26 |
 | qlora-r16-lr1e4-l16 | example | 0.000 | 0.000 | n/a | 0.000 | 1.000 | 0 | 0 | 105.2 | 2.26 |
+| qlora-best | example | 0.540 | 0.566 | 0.616 | 0.481 | 0.000 | 30 | 0 | 47.4 | 2.23 |
+
+## Error Analysis (`valid`)
+
+Exact-match errors by cause (`scripts/analyze_errors.py`). Miscopied, boundary and wrong-type errors pair one gold span with one prediction, so each counts once as FN and once as FP. Miscopied = the model emitted a near-copy (similarity >= 0.8) of a gold span that failed to align; missed = FN with no matching prediction; spurious = aligned FP with no overlapping gold; hallucinated = text not found in the input.
+
+| System | FN | FP | Missed | Miscopied | Boundary | Wrong type | Wrong type + boundary | Spurious | Hallucinated |
+|---|---|---|---|---|---|---|---|---|---|
+| presidio | 398 | 653 | 277 | 0 | 59 | 37 | 25 | 532 | 0 |
+| qlora-best | 270 | 156 | 202 | 13 | 12 | 39 | 4 | 71 | 17 |
+
+### By Entity Type: presidio
+
+| Gold / predicted type | Missed | Miscopied | Boundary | Wrong type | Wrong type + boundary | Spurious | Hallucinated |
+|---|---|---|---|---|---|---|---|
+| ADDRESS | 39 | 0 | 19 | 4 | 3 | 270 | 0 |
+| CREDENTIAL | 72 | 0 | 0 | 5 | 4 | 0 | 0 |
+| DATE_OF_BIRTH | 22 | 0 | 0 | 0 | 0 | 0 | 0 |
+| EMAIL | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| FINANCIAL_ACCOUNT | 31 | 0 | 0 | 1 | 1 | 2 | 0 |
+| IP_ADDRESS | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
+| NATIONAL_ID | 55 | 0 | 0 | 9 | 2 | 3 | 0 |
+| PERSON | 33 | 0 | 36 | 13 | 13 | 216 | 0 |
+| PHONE | 17 | 0 | 3 | 0 | 1 | 39 | 0 |
+| TAX_ID | 8 | 0 | 0 | 5 | 1 | 0 | 0 |
+
+### By Language: presidio
+
+| Language | Missed | Miscopied | Boundary | Wrong type | Wrong type + boundary | Spurious | Hallucinated |
+|---|---|---|---|---|---|---|---|
+| de | 76 | 0 | 18 | 7 | 4 | 96 | 0 |
+| es | 70 | 0 | 14 | 8 | 7 | 169 | 0 |
+| fr | 66 | 0 | 17 | 13 | 5 | 132 | 0 |
+| it | 65 | 0 | 10 | 9 | 9 | 135 | 0 |
+
+### By Text Length: presidio
+
+| Text chars | Examples | Missed | Miscopied | Boundary | Wrong type | Wrong type + boundary | Spurious | Hallucinated |
+|---|---|---|---|---|---|---|---|---|
+| <100 | 83 | 23 | 0 | 9 | 5 | 6 | 39 | 0 |
+| 100-199 | 313 | 164 | 0 | 38 | 23 | 14 | 314 | 0 |
+| 200-399 | 103 | 88 | 0 | 11 | 9 | 4 | 177 | 0 |
+| 400+ | 1 | 2 | 0 | 1 | 0 | 1 | 2 | 0 |
+
+### Confusion Matrix: presidio
+
+| Gold \ Predicted | ADDRESS | CREDENTIAL | DATE_OF_BIRTH | EMAIL | FINANCIAL_ACCOUNT | IP_ADDRESS | NATIONAL_ID | PERSON | PHONE | TAX_ID | NONE |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ADDRESS | 54 | 0 | 0 | 0 | 0 | 0 | 0 | 6 | 1 | 0 | 39 |
+| CREDENTIAL | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 72 |
+| DATE_OF_BIRTH | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 22 |
+| EMAIL | 0 | 0 | 0 | 45 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| FINANCIAL_ACCOUNT | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 31 |
+| IP_ADDRESS | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| NATIONAL_ID | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | 55 |
+| PERSON | 26 | 0 | 0 | 0 | 0 | 0 | 0 | 62 | 0 | 0 | 33 |
+| PHONE | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 20 | 0 | 17 |
+| TAX_ID | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 8 |
+| NONE | 270 | 0 | 0 | 0 | 2 | 2 | 3 | 216 | 39 | 0 | 0 |
+
+### By Entity Type: qlora-best
+
+| Gold / predicted type | Missed | Miscopied | Boundary | Wrong type | Wrong type + boundary | Spurious | Hallucinated |
+|---|---|---|---|---|---|---|---|
+| ADDRESS | 46 | 0 | 9 | 5 | 1 | 6 | 4 |
+| CREDENTIAL | 32 | 3 | 1 | 13 | 0 | 9 | 0 |
+| DATE_OF_BIRTH | 14 | 0 | 0 | 0 | 1 | 1 | 0 |
+| EMAIL | 14 | 3 | 0 | 4 | 0 | 2 | 1 |
+| FINANCIAL_ACCOUNT | 13 | 0 | 0 | 0 | 0 | 10 | 1 |
+| NATIONAL_ID | 34 | 1 | 0 | 10 | 1 | 17 | 0 |
+| PERSON | 18 | 5 | 2 | 0 | 0 | 26 | 11 |
+| PHONE | 20 | 1 | 0 | 4 | 1 | 0 | 0 |
+| TAX_ID | 11 | 0 | 0 | 3 | 0 | 0 | 0 |
+
+### By Language: qlora-best
+
+| Language | Missed | Miscopied | Boundary | Wrong type | Wrong type + boundary | Spurious | Hallucinated |
+|---|---|---|---|---|---|---|---|
+| de | 58 | 2 | 1 | 15 | 0 | 18 | 0 |
+| es | 52 | 6 | 5 | 9 | 1 | 19 | 11 |
+| fr | 46 | 2 | 5 | 7 | 1 | 20 | 4 |
+| it | 46 | 3 | 1 | 8 | 2 | 14 | 2 |
+
+### By Text Length: qlora-best
+
+| Text chars | Examples | Missed | Miscopied | Boundary | Wrong type | Wrong type + boundary | Spurious | Hallucinated |
+|---|---|---|---|---|---|---|---|---|
+| <100 | 83 | 23 | 1 | 2 | 4 | 0 | 6 | 0 |
+| 100-199 | 313 | 104 | 10 | 7 | 21 | 4 | 41 | 10 |
+| 200-399 | 103 | 73 | 2 | 3 | 14 | 0 | 24 | 7 |
+| 400+ | 1 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+### Confusion Matrix: qlora-best
+
+| Gold \ Predicted | ADDRESS | CREDENTIAL | DATE_OF_BIRTH | EMAIL | FINANCIAL_ACCOUNT | NATIONAL_ID | PERSON | PHONE | TAX_ID | NONE |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ADDRESS | 48 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 46 |
+| CREDENTIAL | 0 | 34 | 0 | 0 | 0 | 0 | 15 | 0 | 0 | 32 |
+| DATE_OF_BIRTH | 0 | 0 | 7 | 0 | 0 | 1 | 0 | 0 | 0 | 14 |
+| EMAIL | 1 | 2 | 0 | 27 | 1 | 0 | 0 | 0 | 0 | 14 |
+| FINANCIAL_ACCOUNT | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 13 |
+| NATIONAL_ID | 0 | 1 | 0 | 0 | 2 | 20 | 6 | 0 | 3 | 34 |
+| PERSON | 0 | 0 | 0 | 0 | 0 | 0 | 103 | 0 | 0 | 18 |
+| PHONE | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 13 | 0 | 20 |
+| TAX_ID | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 11 |
+| NONE | 10 | 9 | 1 | 3 | 11 | 17 | 37 | 0 | 0 | 0 |

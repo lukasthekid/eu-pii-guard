@@ -16,11 +16,11 @@
     "n": 500,
     "limit": null,
     "gold_sha256": "2d252207f0dfd77d848e035ef1837db3e4082c47020adac58fd2d966e9a84b08",
-    "git_sha": "15d1f3b2546e5dd147a49d85dd1bf564e9f72fe9",
+    "git_sha": "3d71090835822a940ab5ac1a561c2f4085cd305a",
     "git_dirty": false,
     "mlx": "0.33.0",
     "mlx_lm": "0.32.2",
-    "timestamp": "2026-12-22T21:19:42+00:00"
+    "timestamp": "2026-12-29T11:31:26+00:00"
   },
   "metrics": {
     "exact": {
@@ -352,8 +352,8 @@
     "max_peak_memory_gb": null,
     "mean_prompt_tokens": null,
     "mean_generation_tokens": null,
-    "median_latency_s": 0.0043,
-    "p95_latency_s": 0.0083,
-    "total_latency_s": 3.0466
+    "median_latency_s": 0.0045,
+    "p95_latency_s": 0.0088,
+    "total_latency_s": 2.835
   }
 }
