@@ -48,6 +48,24 @@ def predict(text: str, generate: GenerateFn, prompt: PromptVariant = DEFAULT_PRO
     )
 
 
+def _fold_system_message(messages: list[dict[str, str]]) -> list[dict[str, str]]:
+    if len(messages) >= 2 and messages[0]["role"] == "system" and messages[1]["role"] == "user":
+        first = {"role": "user", "content": f"{messages[0]['content']}\n\n{messages[1]['content']}"}
+        return [first, *messages[2:]]
+    return messages
+
+
+def _apply_chat_template(tokenizer, messages: list[dict[str, str]], **kwargs):
+    try:
+        return tokenizer.apply_chat_template(messages, add_generation_prompt=True, **kwargs)
+    except Exception as exc:
+        if "Conversation roles must alternate" not in str(exc):
+            raise
+        return tokenizer.apply_chat_template(
+            _fold_system_message(messages), add_generation_prompt=True, **kwargs
+        )
+
+
 def mlx_generator(
     model_path: str, adapter_path: str | None = None, max_tokens: int = 512
 ) -> GenerateFn:
@@ -57,7 +75,7 @@ def mlx_generator(
     model, tokenizer = load(model_path, adapter_path=adapter_path)
 
     def generate(messages: list[dict[str, str]], prefill: str = "") -> Generation:
-        prompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True)
+        prompt = _apply_chat_template(tokenizer, messages)
         if prefill:
             prompt = [*prompt, *tokenizer.encode(prefill, add_special_tokens=False)]
         mx.reset_peak_memory()
