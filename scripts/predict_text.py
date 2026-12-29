@@ -37,6 +37,7 @@ def main() -> None:
                 "parse_failed": prediction.parse_failed,
                 "truncated": prediction.truncated,
                 "invalid_items": prediction.invalid_items,
+                "duplicate_items": prediction.duplicate_items,
                 "redacted": redact(args.text, prediction.spans),
                 "raw": g.raw,
                 "prompt_tokens": g.prompt_tokens,

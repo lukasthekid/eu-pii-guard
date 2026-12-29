@@ -16,6 +16,7 @@ def record(language, gold, pred, hallucinated=(), parse_failed=False, tps=50.0):
         "parse_failed": parse_failed,
         "truncated": False,
         "invalid_items": 0,
+        "duplicate_items": 0,
         "raw": "",
         "prompt_tokens": 100,
         "generation_tokens": 10,

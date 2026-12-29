@@ -86,6 +86,7 @@ def presidio_predict_fn() -> PredictFn:
             parse_failed=False,
             truncated=False,
             invalid_items=0,
+            duplicate_items=0,
             generation=Generation("", 0, 0, 0.0, 0.0, None),
         )
 

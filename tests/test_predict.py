@@ -90,7 +90,21 @@ def test_hallucinated_values_are_reported_by_type():
     prediction = predict(TEXT, generate)
     assert prediction.spans == (Span(0, 11, T.PERSON),)
     assert prediction.hallucinated == (T.PHONE,)
+    assert prediction.duplicate_items == 0
     assert prediction.invalid_items == 0
+
+
+def test_repeated_real_values_are_hallucinated_and_counted_as_duplicates():
+    raw = (
+        '{"entities": [{"type": "PERSON", "text": "Anna Müller"},'
+        ' {"type": "PERSON", "text": "Anna Müller"},'
+        ' {"type": "PHONE", "text": "+43 660 1234567"}]}'
+    )
+    generate, _ = fake(raw)
+    prediction = predict(TEXT, generate)
+    assert prediction.spans == (Span(0, 11, T.PERSON),)
+    assert prediction.hallucinated == (T.PERSON, T.PHONE)
+    assert prediction.duplicate_items == 1
 
 
 def test_length_finish_marks_truncation():
