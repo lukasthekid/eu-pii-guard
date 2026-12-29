@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from PIL import Image
@@ -5,7 +6,11 @@ from PIL import Image
 from eu_pii_guard.evaluation.report import (
     breakdown_with_support_table,
     build_report,
+    confusion_table,
+    error_breakdown_table,
+    error_totals_table,
     generate_figures,
+    load_error_reports,
     load_results_by_split,
 )
 
@@ -135,7 +140,73 @@ def test_generate_figures_creates_1200px_pngs(tmp_path: Path):
             assert img.width == 1200
 
 
+def _fake_errors(system: str) -> dict:
+    row = {
+        "missed": 3,
+        "miscopied": 2,
+        "boundary": 2,
+        "wrong_type": 1,
+        "wrong_type_and_boundary": 0,
+        "spurious": 4,
+        "hallucinated": 5,
+    }
+    return {
+        "meta": _fake_result(system, split="valid")["meta"],
+        "errors": {
+            "totals": row,
+            "by_type": {"PERSON": row},
+            "by_language": {"de": row},
+            "by_length": {"<100": {**row, "examples": 7, "gold": 11}},
+            "confusion": {
+                "PERSON": {"CREDENTIAL": 1, "NONE": 3, "PERSON": 9},
+                "NONE": {"EMAIL": 4},
+            },
+        },
+    }
+
+
+def test_load_results_skips_error_files_and_loads_them_separately(tmp_path: Path):
+    system_dir = tmp_path / "qlora-best"
+    system_dir.mkdir()
+    (system_dir / "valid.json").write_text(json.dumps(_fake_result("qlora-best", split="valid")))
+    (system_dir / "valid.errors.json").write_text(json.dumps(_fake_errors("qlora-best")))
+    assert [r["meta"]["system"] for r in load_results_by_split(tmp_path)["valid"]] == ["qlora-best"]
+    reports = load_error_reports(tmp_path, "valid")
+    assert [r["meta"]["system"] for r in reports] == ["qlora-best"]
+
+
+def test_error_tables():
+    reports = [_fake_errors("presidio"), _fake_errors("qlora-best")]
+    totals = error_totals_table(reports)
+    assert totals.splitlines()[0].startswith("| System | FN | FP | Missed | Miscopied |")
+    assert "| qlora-best | 8 | 14 | 3 | 2 | 2 | 1 | 0 | 4 | 5 |" in totals
+    by_type = error_breakdown_table(reports[1], "by_type", "Gold / predicted type")
+    assert "| PERSON | 3 | 2 | 2 | 1 | 0 | 4 | 5 |" in by_type
+    by_length = error_breakdown_table(reports[1], "by_length", "Text chars")
+    assert by_length.splitlines()[0].startswith("| Text chars | Examples | Gold spans | Missed |")
+    assert "| <100 | 7 | 11 | 3 |" in by_length
+    confusion = confusion_table(reports[1])
+    assert confusion.splitlines()[0] == "| Gold \\ Predicted | CREDENTIAL | EMAIL | PERSON | NONE |"
+    assert "| PERSON | 1 | 0 | 9 | 3 |" in confusion
+    assert "| NONE | 0 | 4 | 0 | 0 |" in confusion
+
+
+def test_build_report_adds_error_analysis_section():
+    by_split = {"valid": [_fake_result("qlora-best", split="valid")]}
+    report = build_report(by_split, error_reports=[_fake_errors("qlora-best")])
+    assert "## Error Analysis (`valid`)" in report
+    assert "### Confusion Matrix: qlora-best" in report
+    assert "## Error Analysis" not in build_report(by_split)
+
+
 def test_committed_results_build_deterministically():
     by_split = load_results_by_split(Path("results"))
     assert "test" in by_split
     assert build_report(by_split) == build_report(by_split)
+
+
+def test_committed_report_matches_generator():
+    by_split = load_results_by_split(Path("results"))
+    error_reports = load_error_reports(Path("results"), "valid")
+    committed = Path("docs/results.md").read_text(encoding="utf-8")
+    assert build_report(by_split, error_reports=error_reports) == committed
