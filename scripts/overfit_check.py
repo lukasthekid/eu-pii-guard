@@ -4,10 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
-from eu_pii_guard.data.chat_format import target_json
-from eu_pii_guard.infer.predict import mlx_generator, predict
-from eu_pii_guard.io import read_jsonl, write_jsonl
-from eu_pii_guard.schema import Example
+from redaktpii.data.chat_format import target_json
+from redaktpii.infer.predict import mlx_generator, predict
+from redaktpii.io import read_jsonl, write_jsonl
+from redaktpii.schema import Example
 
 ROOT = Path(__file__).resolve().parents[1]
 

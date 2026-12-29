@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-from eu_pii_guard.io import read_jsonl
+from redaktpii.io import read_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
 SPLITS = ("train", "valid", "test")

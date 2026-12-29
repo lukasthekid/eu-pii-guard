@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 
-from eu_pii_guard.schema import Span
+from redaktpii.schema import Span
 
 
 def redact(text: str, spans: Iterable[Span]) -> str:

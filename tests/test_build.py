@@ -1,7 +1,7 @@
 import hashlib
 
-from eu_pii_guard.data import ai4privacy
-from eu_pii_guard.data.build import (
+from redaktpii.data import ai4privacy
+from redaktpii.data.build import (
     BuildConfig,
     build_manifest,
     build_splits,
@@ -9,8 +9,8 @@ from eu_pii_guard.data.build import (
     summarize,
     write_splits,
 )
-from eu_pii_guard.io import read_jsonl
-from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
+from redaktpii.io import read_jsonl
+from redaktpii.schema import LANGUAGES, EntityType, Example, Span
 
 TINY = BuildConfig(
     train_per_language=3,

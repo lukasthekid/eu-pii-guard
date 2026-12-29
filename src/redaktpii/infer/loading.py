@@ -4,14 +4,14 @@ from importlib.util import find_spec
 from pathlib import Path
 from typing import Literal
 
-from eu_pii_guard.infer.predict import GenerateFn, mlx_generator, transformers_generator
+from redaktpii.infer.predict import GenerateFn, mlx_generator, transformers_generator
 
 Backend = Literal["mlx", "transformers"]
 BACKENDS: tuple[Backend, ...] = ("mlx", "transformers")
 
 DEFAULT_REPOS: dict[Backend, str] = {
-    "mlx": "lukastuwien/eu-pii-guard-salamandra-2b-mlx",
-    "transformers": "lukastuwien/eu-pii-guard-salamandra-2b",
+    "mlx": "lukastuwien/redaktPII-salamandra-2b-mlx",
+    "transformers": "lukastuwien/redaktPII-salamandra-2b",
 }
 ADAPTER_SUBDIR = "adapter"
 

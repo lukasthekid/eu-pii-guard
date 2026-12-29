@@ -1,20 +1,26 @@
 import hashlib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from eu_pii_guard.data.build import file_sha256
-from eu_pii_guard.data.chat_format import target_json
-from eu_pii_guard.evaluation.gliner_baseline import (
+from redaktpii.data.build import file_sha256
+from redaktpii.data.chat_format import target_json
+from redaktpii.evaluation.gliner_baseline import (
     GLINER_DEFAULT_THRESHOLD,
     GLINER_MODEL_ID,
     GLINER_REVISION,
 )
-from eu_pii_guard.evaluation.runner import PredictFn
-from eu_pii_guard.infer.predict import Generation, Prediction, mlx_generator, predict
-from eu_pii_guard.infer.prompts import PROMPTS
-from eu_pii_guard.infer.rules import detect_rules, merge_spans
-from eu_pii_guard.schema import Example
+from redaktpii.evaluation.runner import PredictFn
+from redaktpii.infer.predict import (
+    Generation,
+    Prediction,
+    mlx_generator,
+    predict,
+    predict_hybrid,
+)
+from redaktpii.infer.prompts import PROMPTS
+from redaktpii.infer.rules import detect_rules
+from redaktpii.schema import Example
 
 
 @dataclass(frozen=True)
@@ -163,11 +169,11 @@ def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> Predi
     if system.kind == "rules":
         return rules_predict
     if system.kind == "presidio":
-        from eu_pii_guard.evaluation.presidio_baseline import presidio_predict_fn
+        from redaktpii.evaluation.presidio_baseline import presidio_predict_fn
 
         return presidio_predict_fn()
     if system.kind == "gliner":
-        from eu_pii_guard.evaluation.gliner_baseline import gliner_predict_fn
+        from redaktpii.evaluation.gliner_baseline import gliner_predict_fn
 
         return gliner_predict_fn(
             model_id=system.model_id or GLINER_MODEL_ID,
@@ -180,11 +186,5 @@ def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> Predi
     generate = mlx_generator(str(root / system.model_path), adapter, max_tokens)
     prompt = PROMPTS[system.prompt]
     if system.kind == "hybrid":
-
-        def hybrid_predict(example: Example) -> Prediction:
-            model_pred = predict(example.text, generate, prompt)
-            merged = merge_spans(detect_rules(example.text), model_pred.spans)
-            return replace(model_pred, spans=tuple(merged))
-
-        return hybrid_predict
+        return lambda example: predict_hybrid(example.text, generate, prompt)
     return lambda example: predict(example.text, generate, prompt)

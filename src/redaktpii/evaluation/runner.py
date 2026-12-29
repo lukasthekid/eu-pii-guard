@@ -3,9 +3,9 @@ import statistics
 import time
 from collections.abc import Callable, Sequence
 
-from eu_pii_guard.evaluation.metrics import Counts, MatchMode, evaluate
-from eu_pii_guard.infer.predict import Prediction
-from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
+from redaktpii.evaluation.metrics import Counts, MatchMode, evaluate
+from redaktpii.infer.predict import Prediction
+from redaktpii.schema import LANGUAGES, EntityType, Example, Span
 
 PredictFn = Callable[[Example], Prediction]
 ProgressFn = Callable[[int, int], None]

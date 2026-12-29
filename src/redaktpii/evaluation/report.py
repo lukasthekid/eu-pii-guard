@@ -6,8 +6,8 @@ from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 
-from eu_pii_guard.evaluation.compare import _fmt, _header, _row, load_reportable, summary_table
-from eu_pii_guard.evaluation.errors import NONE, PAIRED
+from redaktpii.evaluation.compare import _fmt, _header, _row, load_reportable, summary_table
+from redaktpii.evaluation.errors import NONE, PAIRED
 
 ERRORS_SUFFIX = ".errors.json"
 ERROR_LABELS: dict[str, str] = {
@@ -44,12 +44,13 @@ SYSTEM_ORDER: tuple[str, ...] = (
 
 SYSTEM_LABELS: dict[str, str] = {
     "oracle": "Oracle",
-    "presidio": "Presidio",
+    "presidio": "Microsoft Presidio",
     "rules": "Rules\n(regex)",
     "gliner": "GLiNER\n(multi-PII)",
     "zeroshot-salamandra-2b-4bit-fewshot": "Salamandra-2B\n(zero-shot)",
-    "qlora-best": "QLoRA Best\n(4-bit + LoRA)",
-    "hybrid-qlora-best": "Hybrid\n(rules + QLoRA)",
+    "zeroshot-mistral-7b-4bit": "Mistral-7B\n(zero-shot)",
+    "qlora-best": "Salamandra-2B QLoRA\n(4-bit + LoRA)",
+    "hybrid-qlora-best": "redaktPII\n(rules + QLoRA)",
     "finetuned-bf16": "Finetuned\n(bf16)",
     "finetuned-8bit": "Finetuned\n(8-bit)",
     "finetuned-4bit": "Finetuned\n(4-bit fused)",
@@ -475,37 +476,49 @@ def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list
     if not test_res:
         return written
 
-    # 1. F1 by system (Exact & Partial) on test split
+    # 1. F1 by system (Exact & Partial) on test split — horizontal bars avoid label overlap
     oracle = next((r for r in test_res if r["meta"]["system"] == "oracle"), None)
     non_oracle = [r for r in test_res if r["meta"]["system"] != "oracle"]
     if non_oracle:
-        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
-        labels = [SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]) for r in non_oracle]
-        exact_f1 = [r["metrics"]["exact"]["ALL"]["f1"] or 0.0 for r in non_oracle]
-        partial_f1 = [r["metrics"]["partial"]["ALL"]["f1"] or 0.0 for r in non_oracle]
-        x = np.arange(len(labels))
-        width = 0.36
+        ranked = sorted(
+            non_oracle,
+            key=lambda r: (
+                r["metrics"]["exact"]["ALL"]["f1"] or 0.0,
+                r["metrics"]["partial"]["ALL"]["f1"] or 0.0,
+            ),
+        )
+        fig_height = max(5.5, 0.62 * len(ranked) + 1.3)
+        fig, ax = plt.subplots(figsize=(10, fig_height), dpi=120)
+        labels = [
+            SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]).replace("\n", " ")
+            for r in ranked
+        ]
+        exact_f1 = [r["metrics"]["exact"]["ALL"]["f1"] or 0.0 for r in ranked]
+        partial_f1 = [r["metrics"]["partial"]["ALL"]["f1"] or 0.0 for r in ranked]
+        y = np.arange(len(labels))
+        height = 0.36
 
-        b1 = ax.bar(x - width / 2, exact_f1, width, label="Exact F1", color="#1D4ED8")
-        b2 = ax.bar(x + width / 2, partial_f1, width, label="Partial F1", color="#60A5FA")
+        b1 = ax.barh(y + height / 2, exact_f1, height, label="Exact F1", color="#1D4ED8")
+        b2 = ax.barh(y - height / 2, partial_f1, height, label="Partial F1", color="#60A5FA")
 
         for bars in (b1, b2):
             for bar in bars:
-                h = bar.get_height()
+                w = bar.get_width()
                 ax.annotate(
-                    f"{h:.3f}",
-                    xy=(bar.get_x() + bar.get_width() / 2, h),
-                    xytext=(0, 4),
+                    f"{w:.3f}",
+                    xy=(w, bar.get_y() + bar.get_height() / 2),
+                    xytext=(5, 0),
                     textcoords="offset points",
-                    ha="center",
-                    va="bottom",
+                    ha="left",
+                    va="center",
                     fontsize=9,
                     fontweight="bold",
+                    color="#0F172A",
                 )
 
         if oracle is not None and oracle["metrics"]["exact"]["ALL"]["f1"] is not None:
             o_f1 = oracle["metrics"]["exact"]["ALL"]["f1"]
-            ax.axhline(
+            ax.axvline(
                 o_f1,
                 color="#64748B",
                 linestyle="--",
@@ -513,16 +526,26 @@ def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list
                 label=f"Oracle ceiling ({o_f1:.3f})",
             )
 
-        ax.set_ylabel("F1 Score")
-        ax.set_title("Multilingual GDPR PII Redaction — F1 by System (Test Split, n=1000)")
-        ax.set_xticks(x)
-        ax.set_xticklabels(labels)
-        ax.set_ylim(0, 1.08)
-        ax.grid(axis="y", linestyle=":", alpha=0.6)
+        ax.set_xlabel("F1 Score")
+        ax.set_yticks(y)
+        ax.set_yticklabels(labels)
+        ax.set_xlim(0, 1.08)
+        ax.grid(axis="x", linestyle=":", alpha=0.6)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.legend(frameon=False, loc="upper left")
-        fig.tight_layout()
+        ax.legend(
+            frameon=False,
+            loc="lower left",
+            bbox_to_anchor=(0.0, 1.01),
+            ncol=3,
+        )
+        fig.suptitle(
+            "Multilingual GDPR PII Redaction — F1 by System (Test Split, n=1000)",
+            fontsize=14,
+            fontweight="bold",
+            y=0.97,
+        )
+        fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.93))
 
         p1 = figures_dir / "f1_by_system.png"
         fig.savefig(p1, dpi=120)

@@ -9,8 +9,8 @@ import random
 
 from faker import Faker
 
-from eu_pii_guard.data.synthetic import LOCALES, fake_value
-from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
+from redaktpii.data.synthetic import LOCALES, fake_value
+from redaktpii.schema import LANGUAGES, EntityType, Example, Span
 
 PURE_TEMPLATES: dict[str, tuple[str, ...]] = {
     "de": (

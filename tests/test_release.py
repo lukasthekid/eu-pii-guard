@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from eu_pii_guard.release import (
+from redaktpii.release import (
     MODEL_FILES,
     greedy_generation_config,
     model_files,
@@ -12,7 +12,7 @@ from eu_pii_guard.release import (
 
 TRAINED_ADAPTER_CONFIG = {
     "adapter_path": "adapters/qlora-r8-lr5e5-l16",
-    "config": "/Users/someone/eu-pii-guard/configs/sweep/qlora-r8-lr5e5-l16.yaml",
+    "config": "/Users/someone/redaktPII/configs/sweep/qlora-r8-lr5e5-l16.yaml",
     "data": "data/processed",
     "model": "models/salamandra-2b-4bit",
     "fine_tune_type": "lora",

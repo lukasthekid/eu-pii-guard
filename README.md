@@ -1,33 +1,38 @@
-# eu-pii-guard
+# redaktPII
 
-A sovereign European LLM (`BSC-LT/salamandra-2b-instruct`), QLoRA fine-tuned on a 16 GB MacBook Pro with **Apple MLX** (no cloud GPUs), that detects and redacts GDPR-relevant personal data in **German, French, Italian, and Spanish** — 100% offline with zero data egress.
+A sovereign European LLM (`BSC-LT/salamandra-2b-instruct`), QLoRA fine-tuned on a 16 GB MacBook Pro with **Apple MLX** (no cloud GPUs), paired with deterministic rules to detect and redact GDPR-relevant personal data in **German, French, Italian, and Spanish** — 100% offline with zero data egress.
 
 ![F1 by System on Test Set](docs/figures/f1_by_system.png)
 
 ## Why this project
 
-Sending customer support tickets, legal notes, or HR documents to a US-hosted API just to strip PII defeats the point of GDPR data minimization. `eu-pii-guard` shows that a 2B-parameter European open-weight model fine-tuned locally on Apple Silicon:
+Sending customer support tickets, legal notes, or HR documents to a US-hosted API just to strip PII defeats the point of GDPR data minimization. `redaktPII` shows that a 2B-parameter European open-weight model fine-tuned locally on Apple Silicon:
 
-- **Triples Presidio's Exact F1** on multilingual European PII (`0.557` vs `0.178` on the 1,000-example `test` split).
-- **Eliminates URL-digit false positives** (`0` URL false positives vs. Presidio's `156` URL false positives, including `121` misclassified as `PHONE` on our 200-example hard-negative URL benchmark).
+- **More than triples Microsoft Presidio's Exact F1** on multilingual European PII (`0.616` hybrid / `0.557` pure QLoRA vs `0.178` on the 1,000-example `test` split).
+- **Eliminates URL-digit false positives** (`0` URL false positives for `qlora-best` vs. Presidio's `156` URL false positives, including `121` misclassified as `PHONE` on our 200-example hard-negative URL benchmark).
 - **Runs at ~97 tokens/sec in 2.31 GB peak RAM** offline on a 16 GB MacBook Pro.
 
 ## Key Results
 
-Full tables (per-language, per-entity-type, synthetic split, hard negatives, and validation sweep) are generated deterministically in [`docs/results.md`](docs/results.md).
+Full tables (per-language, per-entity-type, synthetic split, hard negatives, error analysis, and validation sweep) are generated deterministically in [`docs/results.md`](docs/results.md).
 
 ### Main Test Split (`test`, n = 1,000, DE / FR / IT / ES)
 
 | System | Exact F1 | Partial F1 | Exact P | Exact R | Parse-fail | Median tok/s | Peak GB |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `oracle` (ceiling) | 0.999 | 0.999 | 0.999 | 0.999 | 0.000 | n/a | n/a |
-| `presidio` | 0.178 | 0.281 | 0.151 | 0.216 | 0.000 | n/a | n/a |
+| `presidio` (Microsoft Presidio) | 0.178 | 0.281 | 0.151 | 0.216 | 0.000 | n/a | n/a |
+| `rules` (deterministic regex + checksums) | 0.262 | 0.272 | 0.941 | 0.152 | 0.000 | n/a | n/a |
 | `gliner` (`gliner_multi_pii-v1`, thr=0.95) | 0.572 | 0.639 | 0.613 | 0.537 | 0.000 | n/a (23.7 ex/s) | 2.90 |
 | `zeroshot-salamandra-2b-4bit-fewshot` | 0.112 | 0.128 | 0.097 | 0.132 | 0.018 | 92.5 | 2.20 |
-| **`qlora-best` (4-bit base + bf16 LoRA)** | **0.557** | **0.576** | **0.620** | **0.505** | **0.000** | **97.3** | **2.31** |
+| `zeroshot-mistral-7b-4bit` | 0.413 | 0.450 | 0.335 | 0.538 | 0.010 | 36.4 | 4.85 |
+| `qlora-best` (4-bit base + bf16 LoRA) | 0.557 | 0.576 | 0.620 | 0.505 | 0.000 | 97.3 | 2.31 |
+| **`hybrid-qlora-best` (`redaktPII`: rules + QLoRA)** | **0.616** | **0.641** | **0.658** | **0.579** | **0.000** | **63.9\*** | **2.31** |
 | `finetuned-bf16` | 0.563 | 0.584 | 0.631 | 0.508 | 0.000 | 44.2 | 4.96 |
 | `finetuned-8bit` | 0.557 | 0.577 | 0.621 | 0.504 | 0.000 | 74.7 | 3.01 |
 | `finetuned-4bit` (fused) | 0.476 | 0.494 | 0.660 | 0.372 | 0.000 | 139.8 | 1.97 |
+
+*\*`hybrid-qlora-best` runs the exact same MLX LLM generation as `qlora-best` plus sub-millisecond regex rules; the lower `63.9` vs `97.3` tok/s on `test` reflects laptop thermal throttling across separate runs (`hybrid-qlora-best` measured `91.8` tok/s on `test_synthetic` and `104.0` tok/s on `test_hard_negatives`).*
 
 ### Quantization Trade-off
 
@@ -45,31 +50,33 @@ Inspired by real-world PII guardrails flagging numeric IDs inside URLs (e.g. `ht
 
 - **`presidio`**: `156` false positives inside URLs (`121` flagged as `PHONE`).
 - **`qlora-best`**: `0` false positives inside URLs — despite never seeing digit-heavy URLs during training.
+- **`hybrid-qlora-best` (`redaktPII` default)**: `0` false positives inside URLs (`0.924` Exact F1, `12` total FPs vs `19` for `qlora-best` alone).
+- **`gliner`**: `0` false positives overall (`0.998` Exact F1).
 
 ## Quickstart (100% Offline)
 
 ### 1. Install
 
 ```bash
-git clone https://github.com/lukasthekid/eu-pii-guard.git
-cd eu-pii-guard
+git clone https://github.com/lukasthekid/redaktPII.git
+cd redaktPII
 uv sync
 ```
 
-### 2. Offline CLI (`eu-pii-guard redact`)
+### 2. Offline CLI (`redaktpii redact`)
 
 ```bash
 echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." \
-  | HF_HUB_OFFLINE=1 uv run eu-pii-guard redact
+  | HF_HUB_OFFLINE=1 uv run redaktpii redact
 ```
 
 Or output aligned spans as JSON:
 
 ```bash
-HF_HUB_OFFLINE=1 uv run eu-pii-guard redact --json < document.txt
+HF_HUB_OFFLINE=1 uv run redaktpii redact --json < document.txt
 ```
 
-Pass `--model PATH` (and optionally `--adapter PATH`) to point at any local MLX model directory.
+Pass `--model PATH` (and optionally `--adapter PATH`) to point at any local MLX model directory, or `--no-rules` to disable the deterministic regex/checksum rules layer and run the LLM alone.
 
 ### 3. Offline Gradio Demo
 
@@ -89,7 +96,7 @@ uv run python scripts/make_report.py
 
 ## Limitations
 
-- **Dataset label noise**: `ai4privacy/pii-masking-400k` contains inconsistent boundary annotations across languages, which caps realistic Exact F1 below the `0.999` oracle ceiling.
+- **Dataset label noise**: A manual audit of 50 `test` examples ([`docs/label-audit.md`](docs/label-audit.md)) found in-schema label errors in 10% of examples (95% CI 4–21%), mostly unlabelled PII (~12% of true PII spans), so absolute precision is understated, while the gaps between systems remain far larger than the noise.
 - **Oracle ceiling is `0.999`, not `1.0`**: models emit entity text, not offsets, so `align` places each item at its first unused occurrence. One `test` gold span (`ai4p-328263`, a one-character `CREDENTIAL` `"N"`) occurs earlier in the text, which costs the oracle 1 FP + 1 FN out of 1,051 spans. Short gold spans are kept because most are real house numbers in `ADDRESS` (23 spans of ≤ 2 characters in `test`); filtering them would change the frozen gold sets.
 - **Entity coverage**: `IP_ADDRESS` has `0` support in the main `test` split and is evaluated only on `test_synthetic` (`n/a` in `test` tables).
 - **Non-commercial training data**: `ai4privacy/pii-masking-400k` carries a custom non-commercial licence, so the published weights are for non-commercial use only (CC-BY-NC-4.0).
@@ -97,6 +104,7 @@ uv run python scripts/make_report.py
 ## Docs & Architecture
 
 - Benchmark report: [`docs/results.md`](docs/results.md)
+- Label audit: [`docs/label-audit.md`](docs/label-audit.md)
 - Base model decision record: [`docs/decisions/0001-base-model.md`](docs/decisions/0001-base-model.md)
 - Design spec: [`docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md`](docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md)
 - Agentic coding setup: [`AGENTS.md`](AGENTS.md), `.cursor/rules/`, and `.cursor/skills/`
@@ -104,6 +112,6 @@ uv run python scripts/make_report.py
 ## Licences
 
 - Code in this repository: [MIT](LICENSE).
-- Fine-tuned weights: **CC-BY-NC-4.0**, non-commercial use only, on Hugging Face as [`lukastuwien/eu-pii-guard-salamandra-2b`](https://huggingface.co/lukastuwien/eu-pii-guard-salamandra-2b) (`transformers`) and [`lukastuwien/eu-pii-guard-salamandra-2b-mlx`](https://huggingface.co/lukastuwien/eu-pii-guard-salamandra-2b-mlx) (Apple MLX).
+- Fine-tuned weights: **CC-BY-NC-4.0**, non-commercial use only, on Hugging Face as [`lukastuwien/redaktPII-salamandra-2b`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b) (`transformers`) and [`lukastuwien/redaktPII-salamandra-2b-mlx`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b-mlx) (Apple MLX).
 - Base model: `BSC-LT/salamandra-2b-instruct` (Apache-2.0).
 - Training/eval dataset: `ai4privacy/pii-masking-400k` by [AI4Privacy](https://huggingface.co/ai4privacy) (custom non-commercial licence; processed data is not committed to this repo). For commercial use of models trained on it, contact licensing@ai4privacy.com.

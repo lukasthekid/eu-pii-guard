@@ -1,6 +1,6 @@
 import json
 
-from eu_pii_guard.schema import EntityType, Example
+from redaktpii.schema import EntityType, Example
 
 SYSTEM_PROMPT = (
     "You are a GDPR redaction engine. List every piece of personal data in the user's text, "

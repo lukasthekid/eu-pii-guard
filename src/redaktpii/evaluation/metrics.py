@@ -3,7 +3,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.schema import EntityType, Span
 
 MatchMode = Literal["exact", "partial"]
 

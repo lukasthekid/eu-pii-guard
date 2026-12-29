@@ -79,7 +79,7 @@ uv run mlx_lm.fuse --model models/salamandra-2b-4bit --adapter-path adapters/<ru
 ```python
 import mlx.core as mx
 from mlx_lm import load, stream_generate
-from eu_pii_guard.data.chat_format import prompt_messages
+from redaktpii.data.chat_format import prompt_messages
 
 model, tokenizer = load("models/salamandra-2b-4bit", adapter_path="adapters/<run>")
 prompt = tokenizer.apply_chat_template(prompt_messages(text), add_generation_prompt=True)

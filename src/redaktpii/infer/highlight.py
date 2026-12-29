@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from eu_pii_guard.schema import Span
+from redaktpii.schema import Span
 
 
 def spans_to_highlighted(text: str, spans: Sequence[Span]) -> list[tuple[str, str | None]]:

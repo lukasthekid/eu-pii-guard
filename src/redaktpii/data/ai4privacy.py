@@ -1,8 +1,8 @@
 from collections import Counter
 from collections.abc import Iterator
 
-from eu_pii_guard.data.spans import merge_adjacent
-from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
+from redaktpii.data.spans import merge_adjacent
+from redaktpii.schema import LANGUAGES, EntityType, Example, Span
 
 DATASET_ID = "ai4privacy/pii-masking-400k"
 DATASET_REVISION = "414d0a3b5798a152588a0828f1c08a5787de10f4"

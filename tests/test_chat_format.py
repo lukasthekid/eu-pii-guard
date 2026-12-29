@@ -1,7 +1,7 @@
 import json
 
-from eu_pii_guard.data.chat_format import SYSTEM_PROMPT, target_json, to_chat_record
-from eu_pii_guard.schema import EntityType, Example, Span
+from redaktpii.data.chat_format import SYSTEM_PROMPT, target_json, to_chat_record
+from redaktpii.schema import EntityType, Example, Span
 
 EXAMPLE = Example(
     uid="x",

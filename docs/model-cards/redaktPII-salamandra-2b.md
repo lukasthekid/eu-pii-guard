@@ -19,23 +19,23 @@ tags:
   - lora
 ---
 
-# eu-pii-guard · Salamandra-2B
+# redaktPII · Salamandra-2B
 
 A 2B-parameter European LLM fine-tuned to find and redact **GDPR personal data** in **German, French, Italian and Spanish** text. It runs locally, so the text never leaves your machine.
 
-This repo holds the merged bf16 weights for 🤗 `transformers` (Linux, Windows, macOS, CPU or GPU). On Apple Silicon, use the faster MLX build: [`lukastuwien/eu-pii-guard-salamandra-2b-mlx`](https://huggingface.co/lukastuwien/eu-pii-guard-salamandra-2b-mlx).
+This repo holds the merged bf16 weights for 🤗 `transformers` (Linux, Windows, macOS, CPU or GPU). On Apple Silicon, use the faster MLX build: [`lukastuwien/redaktPII-salamandra-2b-mlx`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b-mlx).
 
-Code, benchmark and training recipe: [github.com/lukasthekid/eu-pii-guard](https://github.com/lukasthekid/eu-pii-guard)
+Code, benchmark and training recipe: [github.com/lukasthekid/redaktPII](https://github.com/lukasthekid/redaktPII)
 
 ## Quickstart
 
 ```bash
-pip install eu-pii-guard
-echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." | eu-pii-guard redact
+pip install redaktpii
+echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." | redaktpii redact
 # Bitte kontaktieren Sie [PERSON] unter [EMAIL].
 ```
 
-`eu-pii-guard redact --json` returns character offsets for every entity. Weights download once; after that it works offline.
+`redaktpii redact --json` returns character offsets for every entity. By default the CLI combines these weights with deterministic regex/checksum rules (`EMAIL`, `PHONE`, `FINANCIAL_ACCOUNT`, `IP_ADDRESS`) for higher recall (**0.616** Exact F1 on `test` with the MLX build); pass `--no-rules` to run the LLM alone. Weights download once; after that it works offline.
 
 ### Plain `transformers`
 
@@ -44,7 +44,7 @@ The model answers with JSON. Use this exact system prompt, which is the one it w
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-repo = "lukastuwien/eu-pii-guard-salamandra-2b"
+repo = "lukastuwien/redaktPII-salamandra-2b"
 tokenizer = AutoTokenizer.from_pretrained(repo)
 model = AutoModelForCausalLM.from_pretrained(repo)
 
@@ -66,7 +66,7 @@ print(tokenizer.decode(output[0, inputs["input_ids"].shape[1]:], skip_special_to
 # {"entities": [{"type": "PERSON", "text": "Jean Dupont"}, {"type": "EMAIL", "text": "jean.dupont@example.fr"}]}
 ```
 
-`generation_config.json` is set to greedy decoding, which is how the model was evaluated. The base model's defaults (sampling, repetition penalty 1.2) make the JSON less reliable. To get character offsets, find each returned `text` in the input; the `eu-pii-guard` package does this for you.
+`generation_config.json` is set to greedy decoding, which is how the model was evaluated. The base model's defaults (sampling, repetition penalty 1.2) make the JSON less reliable. To get character offsets, find each returned `text` in the input; the `redaktpii` package does this for you.
 
 ## Entity types
 
@@ -80,13 +80,15 @@ Span-level scores on 1,000 held-out multilingual examples (`test` split). Exact 
 |---|---:|---:|---:|---:|
 | Microsoft Presidio | 0.178 | 0.281 | 0.151 | 0.216 |
 | Salamandra-2B, zero-shot (few-shot prompt) | 0.112 | 0.128 | 0.097 | 0.132 |
-| **This model (bf16)** | **0.563** | **0.584** | **0.631** | **0.508** |
+| **This model alone (bf16)** | **0.563** | **0.584** | **0.631** | **0.508** |
+| **redaktPII CLI default (MLX weights + deterministic rules)** | **0.616** | **0.641** | **0.658** | **0.579** |
 
 | Language | DE | FR | IT | ES |
 |---|---:|---:|---:|---:|
-| Exact F1 | 0.546 | 0.545 | 0.541 | 0.622 |
+| Exact F1 (this bf16 model alone) | 0.546 | 0.545 | 0.541 | 0.622 |
+| Exact F1 (CLI default: MLX + rules) | 0.618 | 0.600 | 0.584 | 0.662 |
 
-The model reaches 0.628 Exact F1 on a 400-example synthetic test set. On 200 synthetic texts full of digit-heavy URLs, the MLX build of this model produced **0 false positives inside URLs**, versus 156 for Presidio (121 of them flagged as `PHONE`). Full per-type tables are in the [benchmark report](https://github.com/lukasthekid/eu-pii-guard/blob/main/docs/results.md).
+The model reaches 0.628 Exact F1 on a 400-example synthetic test set. On 200 synthetic texts full of digit-heavy URLs, the MLX build of this model produced **0 false positives inside URLs**, versus 156 for Presidio (121 of them flagged as `PHONE`). Full per-type tables are in the [benchmark report](https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md).
 
 ## Training
 

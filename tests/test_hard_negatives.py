@@ -1,7 +1,7 @@
 import re
 
-from eu_pii_guard.data.hard_negatives import generate_hard_negatives
-from eu_pii_guard.schema import LANGUAGES
+from redaktpii.data.hard_negatives import generate_hard_negatives
+from redaktpii.schema import LANGUAGES
 
 URL_RE = re.compile(r"https://\S+")
 

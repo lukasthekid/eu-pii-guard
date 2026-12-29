@@ -4,9 +4,9 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from difflib import SequenceMatcher
 
-from eu_pii_guard.evaluation.runner import _spans, score_records
-from eu_pii_guard.infer.align import align, parse_prediction
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.evaluation.runner import _spans, score_records
+from redaktpii.infer.align import align, parse_prediction
+from redaktpii.schema import EntityType, Span
 
 NONE = "NONE"
 CATEGORIES = (

@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from eu_pii_guard.evaluation.compare import breakdown_table, load_reportable, summary_table
+from redaktpii.evaluation.compare import breakdown_table, load_reportable, summary_table
 
 
 def main() -> None:

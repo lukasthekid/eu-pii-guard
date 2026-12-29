@@ -1,6 +1,6 @@
 ---
 description: Benchmark integrity rules for data building, evaluation and results
-globs: src/eu_pii_guard/data/**,src/eu_pii_guard/evaluation/**,src/eu_pii_guard/infer/**,scripts/**,results/**,configs/**
+globs: src/redaktpii/data/**,src/redaktpii/evaluation/**,src/redaktpii/infer/**,scripts/**,results/**,configs/**
 alwaysApply: false
 ---
 
@@ -35,5 +35,5 @@ record = (language, gold_spans, spans, [t for t, _ in unaligned])  # hallucinati
   assert `meta["git_dirty"] is False and meta["limit"] is None`.
 - MLX results carry `model_sha256` / `adapter_sha256` (digest over config + safetensors), so a
   number maps to exact weights, not just a path.
-- New systems are added to `SYSTEMS` in `src/eu_pii_guard/evaluation/systems.py`, never as
+- New systems are added to `SYSTEMS` in `src/redaktpii/evaluation/systems.py`, never as
   ad-hoc flags, so every results file maps to one reproducible configuration.

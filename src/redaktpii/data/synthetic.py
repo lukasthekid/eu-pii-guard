@@ -6,7 +6,7 @@ from functools import partial
 from faker import Faker
 from faker.providers.address.it_IT import Provider as ItalianAddressProvider
 
-from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
+from redaktpii.schema import LANGUAGES, EntityType, Example, Span
 
 PLACEHOLDER = re.compile(r"\{([A-Z_]+)\}")
 

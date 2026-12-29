@@ -2,32 +2,37 @@
 
 ## Post Copy
 
-I spent my vacation fine-tuning a sovereign European LLM on my 16 GB MacBook Pro — no cloud GPUs, no US APIs, 100% offline — to redact GDPR personal data in German, French, Italian, and Spanish.
+I spent my vacation fine-tuning a sovereign European LLM on my MacBook for GDPR PII redaction.
 
-Why? Because sending sensitive European documents to an external API just to strip PII defeats the point of GDPR data minimization.
+It beat Microsoft Presidio 3× and beat Mistral-7B out of the box.
 
-Here is what I built (`eu-pii-guard`) and the three engineering surprises along the way:
+Then I tested two "boring" alternatives — and they taught me the real lesson.
 
-1. **A 2B European model + QLoRA triples Presidio on multilingual PII**
-   - Base model: `BSC-LT/salamandra-2b-instruct` (Apache-2.0, Barcelona Supercomputing Center)
-   - Fine-tuned locally with Apple MLX (`rank=16`, `mask_prompt=True`, peak memory < 11 GB)
-   - On 1,000 multilingual test examples (DE/FR/IT/ES):
-     - Presidio: **0.178** Exact F1
-     - Salamandra-2B zero-shot: **0.112** Exact F1
-     - Salamandra-2B QLoRA: **0.557** Exact F1 (0.000 parse-fail rate)
+If you've worked on GenAI in Europe (banking, insurance, HR, legal, customer support), you've hit the same wall: you want to run AI on emails, claims, contracts, or call transcripts — but GDPR stops you from sending raw names, emails, IBANs, phone numbers, and IDs to an external API.
 
-2. **The quantization sweet spot isn't fused 4-bit**
-   - Fusing and re-quantizing to 4-bit dropped Exact F1 by 8.1 points (`0.557 → 0.476`).
-   - Serving the **unfused 4-bit base + bf16 LoRA adapter** matched 8-bit quality (`0.557` F1) while running **faster (97.3 tok/s)** and using **less RAM (2.31 GB)**.
+**PII redaction** is the privacy layer that strips personal data *before* text ever leaves your environment. Sending documents to a US API just to remove PII defeats the point.
 
-3. **Zero false positives on digit-heavy URLs**
-   - In production guardrails, regex/NER baselines love flagging long numeric IDs in URLs (`.../orders/20268492-10293847`) as phone numbers.
-   - On a 200-example hard-negative URL benchmark:
-     - Presidio: **156 URL false positives** (121 flagged as `PHONE`)
-     - Fine-tuned Salamandra-2B: **0 URL false positives** — even though it never saw digit-heavy URLs during training.
+So I built **redaktPII** — a 100% offline benchmark and redaction tool across **German, French, Italian, and Spanish**, trained and run locally on a standard 16 GB MacBook Pro (no cloud GPUs).
 
-Full code, reproducible benchmarks, offline CLI (`eu-pii-guard redact`), and Gradio demo are open source on GitHub:
-https://github.com/lukasthekid/eu-pii-guard
+Here is how five approaches scored on 1,000 multilingual test documents (Exact F1):
+
+- **Microsoft Presidio** (popular open-source baseline): **0.18** — and flagged 156 numeric IDs inside URLs as PII (mostly phone numbers)
+- **Mistral-7B** (out of the box): **0.41** — strong on clean synthetic templates (0.91), fragile on messy real-world text
+- **Salamandra-2B, fine-tuned locally** (Barcelona Supercomputing Center): **0.56** — runs offline in 2.3 GB RAM, 0 URL false positives
+- **redaktPII (fine-tuned 2B LLM + deterministic rules):** **0.62** — highest score overall
+- **GLiNER** (lightweight non-LLM specialist): **0.57** (0.90 on clean text, 0.998 on tricky URLs) — **12× faster** (~38 ms), zero hallucinations, commercial Apache-2.0 licence
+
+Four takeaways for anyone scoping or building enterprise AI guardrails:
+
+1. **Small fine-tuned beats big zero-shot.** A 2B European model fine-tuned on a laptop beat a 7B Mistral model on messy multilingual text.
+2. **Don't ask an LLM to do regex's job.** Adding simple checksum and pattern rules for emails, phone numbers, and IBANs boosted our fine-tuned LLM from 0.56 to 0.62. Boring hybrid systems still win.
+3. **You might not need a generative LLM at all.** GLiNER matched our fine-tuned LLM out of the box, ran 12× faster, never hallucinated, and has a commercial-friendly licence — though our fine-tuned LLM still won clearly on messy European street addresses.
+4. **Data quality is the real ceiling.** When I manually audited 50 test documents, ~10% had labelling errors in the underlying benchmark dataset. In enterprise AI, auditing 50 examples often beats a week of model tuning.
+
+Code, full benchmark report, offline CLI, and local demo are open source on GitHub (plus fine-tuned weights on Hugging Face):
+https://github.com/lukasthekid/redaktPII
+
+Curious for anyone shipping GenAI in regulated EU industries: are you handling PII redaction with rules, dedicated NER models, LLMs — or still blocked in Legal?
 
 *(Note: personal holiday project; check employer social media / IP policy before publishing.)*
 
@@ -36,6 +41,6 @@ https://github.com/lukasthekid/eu-pii-guard
 ## 60-Second Offline Demo Video Script
 
 1. **0:00–0:10** — Show macOS menu bar with **Wi-Fi visibly turned OFF**.
-2. **0:10–0:25** — Run `echo "..." | HF_HUB_OFFLINE=1 uv run eu-pii-guard redact --json` in terminal; show instant redacted output + aligned spans.
+2. **0:10–0:25** — Run `echo "..." | HF_HUB_OFFLINE=1 uv run redaktpii redact --json` in terminal; show instant redacted output + aligned spans.
 3. **0:25–0:45** — Switch to local Gradio app (`http://127.0.0.1:7860`), click the German example containing an IBAN, email, and digit-heavy URL; click **Redact PII**; point out highlighted entities, untouched URL, and `~97 tok/s | 2.31 GB`.
-4. **0:45–0:60** — Click the French or Italian example, redact, and flash `docs/figures/quantization_tradeoff.png`.
+4. **0:45–0:60** — Flash `docs/figures/f1_by_system.png` showing the scoreboard (Microsoft Presidio → Mistral-7B → Salamandra-2B → GLiNER → redaktPII).

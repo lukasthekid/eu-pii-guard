@@ -2,8 +2,8 @@ import io
 import json
 from pathlib import Path
 
-from eu_pii_guard.cli import run
-from eu_pii_guard.infer.predict import Generation
+from redaktpii.cli import run
+from redaktpii.infer.predict import Generation
 
 
 def _make_fake_factory(entities_json: str, calls: list[tuple]):
@@ -88,3 +88,32 @@ def test_redact_explicit_adapter_override():
     assert code == 0
     assert out.getvalue() == "Keine PII hier.\n"
     assert calls == [("models/custom", "adapters/custom", 512, "mlx")]
+
+
+def test_redact_merges_deterministic_rules_by_default():
+    calls: list[tuple] = []
+    # Model finds only PERSON and misses EMAIL + PHONE; hybrid rules catch them.
+    factory = _make_fake_factory('[{"type": "PERSON", "text": "Anna Weber"}]', calls)
+    out = io.StringIO()
+    code = run(
+        ["redact"],
+        stdin=io.StringIO("Anna Weber, anna@example.de, +49 30 12345678\n"),
+        stdout=out,
+        generator_factory=factory,
+    )
+    assert code == 0
+    assert out.getvalue() == "[PERSON], [EMAIL], [PHONE]\n"
+
+
+def test_redact_no_rules_disables_hybrid_rules():
+    calls: list[tuple] = []
+    factory = _make_fake_factory('[{"type": "PERSON", "text": "Anna Weber"}]', calls)
+    out = io.StringIO()
+    code = run(
+        ["redact", "--no-rules"],
+        stdin=io.StringIO("Anna Weber, anna@example.de, +49 30 12345678\n"),
+        stdout=out,
+        generator_factory=factory,
+    )
+    assert code == 0
+    assert out.getvalue() == "[PERSON], anna@example.de, +49 30 12345678\n"

@@ -1,8 +1,8 @@
 import pytest
 
-from eu_pii_guard.evaluation.metrics import Counts, evaluate, match_counts
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.evaluation.metrics import Counts, evaluate, match_counts
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 
 def test_counts_scores():

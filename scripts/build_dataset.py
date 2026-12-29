@@ -5,8 +5,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from eu_pii_guard.data import ai4privacy
-from eu_pii_guard.data.build import BuildConfig, build_manifest, build_splits, write_splits
+from redaktpii.data import ai4privacy
+from redaktpii.data.build import BuildConfig, build_manifest, build_splits, write_splits
 
 
 def main() -> None:

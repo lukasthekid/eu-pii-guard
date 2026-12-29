@@ -6,8 +6,8 @@ from pathlib import Path
 
 from huggingface_hub import CommitOperationAdd, HfApi
 
-from eu_pii_guard.infer.loading import ADAPTER_SUBDIR, DEFAULT_REPOS
-from eu_pii_guard.release import greedy_generation_config, model_files, public_adapter_config
+from redaktpii.infer.loading import ADAPTER_SUBDIR, DEFAULT_REPOS
+from redaktpii.release import greedy_generation_config, model_files, public_adapter_config
 
 CARDS = Path("docs/model-cards")
 SOURCES = {
@@ -58,7 +58,7 @@ def main() -> None:
         if args.dry_run:
             continue
         api.create_repo(repo, private=args.private, exist_ok=True)
-        commit = api.create_commit(repo, ops, commit_message="Upload eu-pii-guard weights")
+        commit = api.create_commit(repo, ops, commit_message="Upload redaktPII weights")
         print(f"  -> {commit.commit_url}")
 
 

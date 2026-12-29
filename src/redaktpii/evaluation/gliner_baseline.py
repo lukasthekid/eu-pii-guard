@@ -1,4 +1,4 @@
-"""GLiNER multilingual PII baseline mapped to eu-pii-guard's 10-type EntityType schema.
+"""GLiNER multilingual PII baseline mapped to redaktPII's 10-type EntityType schema.
 
 Uses `urchade/gliner_multi_pii-v1` (Apache-2.0), fine-tuned from `urchade/gliner_multi-v2.1`
 on `urchade/synthetic-pii-ner-mistral-v1` (EN/FR/DE/ES/IT). Label prompts follow the model
@@ -12,9 +12,9 @@ import sys
 from collections.abc import Iterable, Mapping
 from typing import Any, Protocol
 
-from eu_pii_guard.evaluation.runner import PredictFn
-from eu_pii_guard.infer.predict import Generation, Prediction
-from eu_pii_guard.schema import EntityType, Example, Span
+from redaktpii.evaluation.runner import PredictFn
+from redaktpii.infer.predict import Generation, Prediction
+from redaktpii.schema import EntityType, Example, Span
 
 GLINER_MODEL_ID = "urchade/gliner_multi_pii-v1"
 GLINER_REVISION = "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d"

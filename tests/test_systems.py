@@ -2,16 +2,16 @@ from pathlib import Path
 
 import pytest
 
-from eu_pii_guard.evaluation import systems
-from eu_pii_guard.evaluation.systems import (
+from redaktpii.evaluation import systems
+from redaktpii.evaluation.systems import (
     SYSTEMS,
     System,
     build_predict_fn,
     oracle_predict,
     weights_sha256,
 )
-from eu_pii_guard.infer.predict import Generation
-from eu_pii_guard.schema import EntityType, Example, Span
+from redaktpii.infer.predict import Generation
+from redaktpii.schema import EntityType, Example, Span
 
 T = EntityType
 
@@ -28,7 +28,7 @@ def test_oracle_predict_returns_gold_through_parse_and_align():
 
 
 def test_registry_has_six_zero_shot_systems():
-    from eu_pii_guard.infer.prompts import PROMPTS
+    from redaktpii.infer.prompts import PROMPTS
 
     zero_shot = {name: s for name, s in SYSTEMS.items() if name.startswith("zeroshot-")}
     assert len(zero_shot) == 7
@@ -174,7 +174,7 @@ def test_hybrid_system_merges_rules_over_model_spans(tmp_path, monkeypatch):
 
 
 def test_gliner_system_registered_and_builds(monkeypatch):
-    from eu_pii_guard.evaluation import gliner_baseline
+    from redaktpii.evaluation import gliner_baseline
 
     system = SYSTEMS["gliner"]
     assert system.kind == "gliner"

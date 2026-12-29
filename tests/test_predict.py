@@ -1,7 +1,7 @@
-from eu_pii_guard.data.chat_format import prompt_messages
-from eu_pii_guard.infer.predict import Generation, predict
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.data.chat_format import prompt_messages
+from redaktpii.infer.predict import Generation, predict, predict_hybrid
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 TEXT = "Anna Müller, anna@example.com"
 
@@ -40,7 +40,7 @@ def test_valid_answer_is_aligned_and_uses_shared_prompt():
 
 
 def test_prefill_is_sent_and_prepended_to_the_raw_answer():
-    from eu_pii_guard.infer.prompts import PROMPTS
+    from redaktpii.infer.prompts import PROMPTS
 
     prompt = PROMPTS["fewshot-prefill"]
     generate, calls = fake('{"type": "PERSON", "text": "Anna Müller"}]}')
@@ -112,3 +112,30 @@ def test_length_finish_marks_truncation():
     prediction = predict(TEXT, generate)
     assert prediction.truncated
     assert prediction.parse_failed
+
+
+def test_predict_hybrid_unions_rules_and_prefers_rules_on_overlap():
+    text = "Anna Müller, anna@example.com, +49 30 1234567"
+    raw = (
+        '{"entities": ['
+        '{"type": "PERSON", "text": "Anna Müller"},'
+        '{"type": "CREDENTIAL", "text": "anna@example.com"},'
+        '{"type": "PHONE", "text": "+43 660 9999999"}'
+        "]}"
+    )
+    generate, _ = fake(raw)
+    prediction = predict_hybrid(text, generate)
+    assert prediction.spans == (
+        Span(0, 11, T.PERSON),
+        Span(13, 29, T.EMAIL),
+        Span(31, 45, T.PHONE),
+    )
+    assert prediction.hallucinated == (T.PHONE,)
+    assert not prediction.parse_failed
+
+
+def test_predict_hybrid_still_returns_rule_spans_on_parse_failure():
+    generate, _ = fake("Sorry, I cannot help with that.")
+    prediction = predict_hybrid(TEXT, generate)
+    assert prediction.parse_failed
+    assert prediction.spans == (Span(13, 29, T.EMAIL),)

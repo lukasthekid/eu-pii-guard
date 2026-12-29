@@ -3,9 +3,9 @@
 import argparse
 from pathlib import Path
 
-from eu_pii_guard.evaluation.audit import render_audit, sample_examples
-from eu_pii_guard.io import read_jsonl
-from eu_pii_guard.schema import Example
+from redaktpii.evaluation.audit import render_audit, sample_examples
+from redaktpii.io import read_jsonl
+from redaktpii.schema import Example
 
 
 def main() -> None:

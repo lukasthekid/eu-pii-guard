@@ -1,8 +1,8 @@
 import pytest
 
-from eu_pii_guard.infer.rules import detect_rules, merge_spans
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.infer.rules import detect_rules, merge_spans
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 
 def found(text: str) -> list[tuple[T, str]]:
