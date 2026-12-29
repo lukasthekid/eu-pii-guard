@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from difflib import SequenceMatcher
 
+from eu_pii_guard.evaluation.runner import _spans, score_records
 from eu_pii_guard.infer.align import align, parse_prediction
 from eu_pii_guard.schema import EntityType, Span
 
@@ -49,10 +50,11 @@ def classify(
     """Errors keyed by gold type (missed, paired) or predicted type (spurious, hallucinated).
 
     Exact matches are taken first, as in `metrics.match_counts`. Leftover predictions are then
-    paired with overlapping leftover gold spans: same-type pairs first, then other-type pairs
-    preferring identical offsets. A hallucinated item whose text is a near-copy
-    (`MISCOPY_RATIO`) of a leftover gold span is "miscopied": the model found the entity but
-    altered it, so it failed to align.
+    paired greedily, in offset order, with overlapping leftover gold spans: same-type pairs
+    first, then other-type pairs preferring identical offsets. Greedy pairing can shift errors
+    between categories when spans overlap several others; totals are unaffected. A hallucinated
+    item whose text is a near-copy (`MISCOPY_RATIO`) of a leftover gold span of the same type is
+    "miscopied": the model found the entity but altered it, so it failed to align.
     """
     pairs: list[Pair] = []
     unmatched_gold = list(gold)
@@ -82,7 +84,11 @@ def classify(
         errors.append(("spurious", p.type))
         pairs.append((NONE, p.type))
     for entity_type, value in hallucinated:
-        scored = [(_similarity(value, text[g.start : g.end]), g) for g in unmatched_gold]
+        scored = [
+            (_similarity(value, text[g.start : g.end]), g)
+            for g in unmatched_gold
+            if g.type == entity_type
+        ]
         best = max(scored, key=lambda s: s[0], default=None)
         if best is not None and best[0] >= MISCOPY_RATIO:
             unmatched_gold.remove(best[1])
@@ -101,8 +107,15 @@ def length_bucket(chars: int) -> str:
     return next((label for limit, label in LENGTH_BUCKETS if chars < limit), "400+")
 
 
-def _spans(dicts: Sequence[dict]) -> list[Span]:
-    return [Span(d["start"], d["end"], EntityType(d["type"])) for d in dicts]
+def check_same_run(results: dict, records: Sequence[dict], gold_sha256: str) -> None:
+    """Raise unless the predictions and gold file reproduce the results file they annotate."""
+    meta = results["meta"]
+    if gold_sha256 != meta["gold_sha256"]:
+        raise ValueError("gold file sha256 differs from the results meta")
+    if len(records) != meta["n"]:
+        raise ValueError(f"{len(records)} predictions but results meta says n={meta['n']}")
+    if score_records(records)["metrics"] != results["metrics"]:
+        raise ValueError("predictions do not reproduce the results metrics")
 
 
 def hallucinated_values(record: dict, text: str) -> list[tuple[EntityType, str]]:
@@ -126,11 +139,13 @@ def analyze_records(records: Sequence[dict], texts: Mapping[str, str]) -> dict:
     by_language: dict[str, Counter] = defaultdict(Counter)
     by_length: dict[str, Counter] = defaultdict(Counter)
     examples_by_length: Counter = Counter()
+    gold_by_length: Counter = Counter()
     confusion: dict[str, Counter] = defaultdict(Counter)
     for r in records:
         text = texts[r["uid"]]
         bucket = length_bucket(len(text))
         examples_by_length[bucket] += 1
+        gold_by_length[bucket] += len(r["gold"])
         errors, pairs = classify(
             text, _spans(r["gold"]), _spans(r["pred"]), hallucinated_values(r, text)
         )
@@ -144,6 +159,7 @@ def analyze_records(records: Sequence[dict], texts: Mapping[str, str]) -> dict:
     length_table = _table(by_length, [*(label for _, label in LENGTH_BUCKETS), "400+"])
     for bucket, row in length_table.items():
         row["examples"] = examples_by_length[bucket]
+        row["gold"] = gold_by_length[bucket]
     return {
         "totals": {c: totals[c] for c in CATEGORIES},
         "by_type": _table(by_type),

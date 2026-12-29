@@ -24,13 +24,13 @@
   },
   "errors": {
     "totals": {
-      "missed": 202,
-      "miscopied": 13,
+      "missed": 205,
+      "miscopied": 10,
       "boundary": 12,
       "wrong_type": 39,
       "wrong_type_and_boundary": 4,
       "spurious": 71,
-      "hallucinated": 17
+      "hallucinated": 20
     },
     "by_type": {
       "ADDRESS": {
@@ -43,8 +43,8 @@
         "hallucinated": 4
       },
       "CREDENTIAL": {
-        "missed": 32,
-        "miscopied": 3,
+        "missed": 34,
+        "miscopied": 1,
         "boundary": 1,
         "wrong_type": 13,
         "wrong_type_and_boundary": 0,
@@ -79,8 +79,8 @@
         "hallucinated": 1
       },
       "NATIONAL_ID": {
-        "missed": 34,
-        "miscopied": 1,
+        "missed": 35,
+        "miscopied": 0,
         "boundary": 0,
         "wrong_type": 10,
         "wrong_type_and_boundary": 1,
@@ -94,7 +94,7 @@
         "wrong_type": 0,
         "wrong_type_and_boundary": 0,
         "spurious": 26,
-        "hallucinated": 11
+        "hallucinated": 14
       },
       "PHONE": {
         "missed": 20,
@@ -126,31 +126,31 @@
         "hallucinated": 0
       },
       "es": {
-        "missed": 52,
-        "miscopied": 6,
+        "missed": 53,
+        "miscopied": 5,
         "boundary": 5,
         "wrong_type": 9,
         "wrong_type_and_boundary": 1,
         "spurious": 19,
-        "hallucinated": 11
+        "hallucinated": 12
       },
       "fr": {
-        "missed": 46,
-        "miscopied": 2,
+        "missed": 47,
+        "miscopied": 1,
         "boundary": 5,
         "wrong_type": 7,
         "wrong_type_and_boundary": 1,
         "spurious": 20,
-        "hallucinated": 4
+        "hallucinated": 5
       },
       "it": {
-        "missed": 46,
-        "miscopied": 3,
+        "missed": 47,
+        "miscopied": 2,
         "boundary": 1,
         "wrong_type": 8,
         "wrong_type_and_boundary": 2,
         "spurious": 14,
-        "hallucinated": 2
+        "hallucinated": 3
       }
     },
     "by_length": {
@@ -162,17 +162,19 @@
         "wrong_type_and_boundary": 0,
         "spurious": 6,
         "hallucinated": 0,
-        "examples": 83
+        "examples": 83,
+        "gold": 55
       },
       "100-199": {
-        "missed": 104,
-        "miscopied": 10,
+        "missed": 107,
+        "miscopied": 7,
         "boundary": 7,
         "wrong_type": 21,
         "wrong_type_and_boundary": 4,
         "spurious": 41,
-        "hallucinated": 10,
-        "examples": 313
+        "hallucinated": 13,
+        "examples": 313,
+        "gold": 311
       },
       "200-399": {
         "missed": 73,
@@ -182,7 +184,8 @@
         "wrong_type_and_boundary": 0,
         "spurious": 24,
         "hallucinated": 7,
-        "examples": 103
+        "examples": 103,
+        "gold": 150
       },
       "400+": {
         "missed": 2,
@@ -192,7 +195,8 @@
         "wrong_type_and_boundary": 0,
         "spurious": 0,
         "hallucinated": 0,
-        "examples": 1
+        "examples": 1,
+        "gold": 4
       }
     },
     "confusion": {
@@ -203,8 +207,8 @@
       },
       "CREDENTIAL": {
         "CREDENTIAL": 34,
-        "NONE": 32,
-        "PERSON": 15
+        "NONE": 34,
+        "PERSON": 13
       },
       "DATE_OF_BIRTH": {
         "DATE_OF_BIRTH": 7,
@@ -226,8 +230,8 @@
         "CREDENTIAL": 1,
         "FINANCIAL_ACCOUNT": 2,
         "NATIONAL_ID": 20,
-        "NONE": 34,
-        "PERSON": 6,
+        "NONE": 35,
+        "PERSON": 5,
         "TAX_ID": 3
       },
       "NONE": {
@@ -237,7 +241,7 @@
         "EMAIL": 3,
         "FINANCIAL_ACCOUNT": 11,
         "NATIONAL_ID": 17,
-        "PERSON": 37
+        "PERSON": 40
       },
       "PERSON": {
         "NONE": 18,

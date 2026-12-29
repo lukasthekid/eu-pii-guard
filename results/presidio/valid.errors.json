@@ -171,7 +171,8 @@
         "wrong_type_and_boundary": 6,
         "spurious": 39,
         "hallucinated": 0,
-        "examples": 83
+        "examples": 83,
+        "gold": 55
       },
       "100-199": {
         "missed": 164,
@@ -181,7 +182,8 @@
         "wrong_type_and_boundary": 14,
         "spurious": 314,
         "hallucinated": 0,
-        "examples": 313
+        "examples": 313,
+        "gold": 311
       },
       "200-399": {
         "missed": 88,
@@ -191,7 +193,8 @@
         "wrong_type_and_boundary": 4,
         "spurious": 177,
         "hallucinated": 0,
-        "examples": 103
+        "examples": 103,
+        "gold": 150
       },
       "400+": {
         "missed": 2,
@@ -201,7 +204,8 @@
         "wrong_type_and_boundary": 1,
         "spurious": 2,
         "hallucinated": 0,
-        "examples": 1
+        "examples": 1,
+        "gold": 4
       }
     },
     "confusion": {

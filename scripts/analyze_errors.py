@@ -8,8 +8,9 @@ import argparse
 import json
 from pathlib import Path
 
+from eu_pii_guard.data.build import file_sha256
 from eu_pii_guard.evaluation.compare import load_reportable
-from eu_pii_guard.evaluation.errors import analyze_records
+from eu_pii_guard.evaluation.errors import analyze_records, check_same_run
 from eu_pii_guard.evaluation.report import ERRORS_SUFFIX
 from eu_pii_guard.io import read_jsonl
 
@@ -23,14 +24,14 @@ def main() -> None:
     args = parser.parse_args()
 
     system_dir = args.results_dir / args.system
-    meta = load_reportable(system_dir / f"{args.split}.json")["meta"]
+    gold_path = args.gold_dir / f"{args.split}.jsonl"
+    results = load_reportable(system_dir / f"{args.split}.json")
     records = read_jsonl(system_dir / f"{args.split}.predictions.jsonl")
-    texts = {d["uid"]: d["text"] for d in read_jsonl(args.gold_dir / f"{args.split}.jsonl")}
-    if len(records) != meta["n"]:
-        raise ValueError(f"{len(records)} predictions but results meta says n={meta['n']}")
+    check_same_run(results, records, file_sha256(gold_path))
+    texts = {d["uid"]: d["text"] for d in read_jsonl(gold_path)}
 
     out = system_dir / f"{args.split}{ERRORS_SUFFIX}"
-    report = {"meta": meta, "errors": analyze_records(records, texts)}
+    report = {"meta": results["meta"], "errors": analyze_records(records, texts)}
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {out}: {report['errors']['totals']}")
 

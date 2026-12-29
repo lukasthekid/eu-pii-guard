@@ -156,7 +156,7 @@ def _fake_errors(system: str) -> dict:
             "totals": row,
             "by_type": {"PERSON": row},
             "by_language": {"de": row},
-            "by_length": {"<100": {**row, "examples": 7}},
+            "by_length": {"<100": {**row, "examples": 7, "gold": 11}},
             "confusion": {
                 "PERSON": {"CREDENTIAL": 1, "NONE": 3, "PERSON": 9},
                 "NONE": {"EMAIL": 4},
@@ -183,7 +183,8 @@ def test_error_tables():
     by_type = error_breakdown_table(reports[1], "by_type", "Gold / predicted type")
     assert "| PERSON | 3 | 2 | 2 | 1 | 0 | 4 | 5 |" in by_type
     by_length = error_breakdown_table(reports[1], "by_length", "Text chars")
-    assert "| <100 | 7 | 3 |" in by_length
+    assert by_length.splitlines()[0].startswith("| Text chars | Examples | Gold spans | Missed |")
+    assert "| <100 | 7 | 11 | 3 |" in by_length
     confusion = confusion_table(reports[1])
     assert confusion.splitlines()[0] == "| Gold \\ Predicted | CREDENTIAL | EMAIL | PERSON | NONE |"
     assert "| PERSON | 1 | 0 | 9 | 3 |" in confusion
@@ -202,3 +203,10 @@ def test_committed_results_build_deterministically():
     by_split = load_results_by_split(Path("results"))
     assert "test" in by_split
     assert build_report(by_split) == build_report(by_split)
+
+
+def test_committed_report_matches_generator():
+    by_split = load_results_by_split(Path("results"))
+    error_reports = load_error_reports(Path("results"), "valid")
+    committed = Path("docs/results.md").read_text(encoding="utf-8")
+    assert build_report(by_split, error_reports=error_reports) == committed

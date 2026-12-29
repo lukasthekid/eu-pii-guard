@@ -6,6 +6,7 @@ from eu_pii_guard.evaluation.errors import (
     NONE,
     PAIRED,
     analyze_records,
+    check_same_run,
     classify,
     hallucinated_values,
     length_bucket,
@@ -40,6 +41,12 @@ def test_near_copy_of_a_missed_gold_span_is_miscopied():
     errors, pairs = classify(TEXT, gold, [], [(T.EMAIL, "anna.webr@example.de")])
     assert errors == [("miscopied", T.EMAIL)]
     assert pairs == [(T.EMAIL, T.EMAIL)]
+
+
+def test_near_copy_with_another_type_is_not_miscopied():
+    gold = [Span(12, 33, T.EMAIL)]
+    errors, _ = classify(TEXT, gold, [], [(T.CREDENTIAL, "anna.webr@example.de")])
+    assert sorted(errors) == [("hallucinated", T.CREDENTIAL), ("missed", T.EMAIL)]
 
 
 def test_dissimilar_hallucination_is_not_miscopied():
@@ -90,7 +97,6 @@ def record(uid, language, gold, pred, items=()):
         "parse_failed": False,
         "truncated": False,
         "invalid_items": 0,
-        "duplicate_items": 0,
         "raw": json.dumps({"entities": raw_items}),
         "prompt_tokens": 0,
         "generation_tokens": 0,
@@ -138,6 +144,8 @@ def test_analyze_records_breakdowns():
     assert report["by_length"]["<100"]["missed"] == 1
     assert report["by_length"]["400+"]["wrong_type"] == 1
     assert report["by_length"]["400+"]["examples"] == 1
+    assert report["by_length"]["<100"]["gold"] == 2
+    assert report["by_length"]["100-199"]["gold"] == 2
     assert list(report["by_length"]) == ["<100", "100-199", "400+"]
     assert report["confusion"]["PERSON"]["CREDENTIAL"] == 1
     assert report["confusion"]["PERSON"]["PERSON"] == 1
@@ -153,3 +161,22 @@ def test_categories_reconcile_with_exact_metrics():
     paired = sum(t[c] for c in PAIRED)
     assert t["missed"] + paired == exact["fn"]
     assert t["spurious"] + t["hallucinated"] + paired == exact["fp"]
+
+
+def test_check_same_run_accepts_matching_run():
+    results = {"meta": {"n": 3, "gold_sha256": "abc"}, **score_records(RECORDS)}
+    check_same_run(results, RECORDS, "abc")
+
+
+@pytest.mark.parametrize(
+    ("records", "gold_sha256", "message"),
+    [
+        (RECORDS, "other", "gold file"),
+        (RECORDS[:2], "abc", "predictions"),
+        ([RECORDS[0], RECORDS[1], RECORDS[0] | {"uid": "c"}], "abc", "metrics"),
+    ],
+)
+def test_check_same_run_rejects_other_runs(records, gold_sha256, message):
+    results = {"meta": {"n": 3, "gold_sha256": "abc"}, **score_records(RECORDS)}
+    with pytest.raises(ValueError, match=message):
+        check_same_run(results, records, gold_sha256)

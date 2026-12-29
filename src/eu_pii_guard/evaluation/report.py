@@ -104,10 +104,11 @@ def error_totals_table(reports: Sequence[dict]) -> str:
 def error_breakdown_table(report: dict, key: str, label: str) -> str:
     """One system's errors by type, language or length bucket."""
     rows = report["errors"][key]
-    with_examples = key == "by_length"
-    lines = _header([label, *(["Examples"] if with_examples else []), *ERROR_LABELS.values()])
+    with_counts = key == "by_length"
+    counts_header = ["Examples", "Gold spans"] if with_counts else []
+    lines = _header([label, *counts_header, *ERROR_LABELS.values()])
     for name, row in rows.items():
-        examples = [str(row["examples"])] if with_examples else []
+        examples = [str(row["examples"]), str(row["gold"])] if with_counts else []
         lines.append(_row([name, *examples, *(str(row[c]) for c in ERROR_LABELS)]))
     return "\n".join(lines)
 
@@ -134,8 +135,11 @@ def error_analysis_sections(reports: Sequence[dict]) -> list[str]:
             "Exact-match errors by cause (`scripts/analyze_errors.py`). Miscopied, boundary and "
             "wrong-type errors pair one gold span with one prediction, so each counts once as FN "
             "and once as FP. Miscopied = the model emitted a near-copy (similarity >= 0.8) of a "
-            "gold span that failed to align; missed = FN with no matching prediction; spurious = "
-            "aligned FP with no overlapping gold; hallucinated = text not found in the input."
+            "same-type gold span that failed to align; missed = FN left without a prediction to "
+            "pair with; spurious = aligned FP left without an unmatched overlapping gold span; "
+            "hallucinated = text not found in the input. The by-type tables key missed and "
+            "paired errors by gold type and spurious and hallucinated errors by predicted type, "
+            "so their rows reconcile with per-type FN but not per-type FP."
         ),
         "",
         error_totals_table(reports),
