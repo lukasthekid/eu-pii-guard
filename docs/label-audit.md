@@ -17,10 +17,17 @@ recall come with an honest caveat. Issue #16.
   - **Wrong boundaries**: a gold span that covers only part of the entity.
 - Identifiers outside the schema (IMEI, MAC, vehicle plates, passport, PIN, crypto wallet) are
   counted separately. They are personal data under GDPR but not errors for this benchmark.
-- First pass by the coding agent; the owner spot-checks it before the caveat goes into the
-  README. Ambiguous cases (company names
-  built from personal names, honorific-or-name tokens, surnames used as URL domains) were
-  counted as correct.
+- Judgment calls:
+  - Secondary-address parts (unit, villa, "Pod" numbers) count as `ADDRESS`, since the type means
+    the full postal address.
+  - Student IDs count as `NATIONAL_ID` (an `IDCARDNUM`-style identifier), so `ai4p-512818` is
+    correct and `ai4p-469553` is a wrong type.
+  - Masked templates (e.g. a social security number written as `756.XXX.YYY.ZZZ` in `ai4p-329788`)
+    are not PII and were not counted.
+- First pass by the coding agent, then an independent second review by another model, with the
+  owner's sign-off before the caveat goes into the README. Ambiguous cases (company names
+  built from personal names, honorific-or-name tokens, surnames used as URL domains, and
+  "Bar Shuster" in `ai4p-254738`, which may be a person or a business) were counted as correct.
 
 ## Findings
 
@@ -30,19 +37,24 @@ recall come with an honest caveat. Issue #16.
 | Unlabelled in-schema PII spans (share of true PII) | 7 / 57 | 12.3% | 6.1–23.2% |
 | Gold spans with wrong type or boundaries | 3 / 51 | 5.9% | 2.0–15.9% |
 | Examples with unresolved mask placeholders | 9 / 50 | 18.0% | 9.8–30.8% |
-| Examples with out-of-schema personal identifiers | 11 / 50 | 22.0% | n/a |
+| Examples with out-of-schema personal identifiers | 12 / 50 | 24.0% | n/a |
 
-"True PII" is the 51 gold spans, minus the 1 gold span that is not PII, plus the 7 missing ones.
+"True PII" is the 51 gold spans, minus the 1 gold span that is not PII (the project date in
+`ai4p-303608`), plus the 7 missing ones.
+
+The judgment calls above move the headline rate by one example either way: without the
+secondary-address rule it is 4 / 50 (8.0%); counting "Bar Shuster" as a person makes it 6 / 50
+(12.0%).
 
 ### Errors by type
 
 | Type | Missing | Wrong type | Wrong boundaries | Examples |
 |---|---:|---:|---:|---|
 | `PERSON` | 2 | | | ai4p-329788 |
-| `ADDRESS` | 2 | | 1 | ai4p-329788, ai4p-495933; ai4p-240688 (house number labelled, street part not) |
+| `ADDRESS` | 2 | | 1 | ai4p-329788, ai4p-495933; ai4p-240688 (house number labelled, secondary-address part not) |
 | `NATIONAL_ID` | 1 | | | ai4p-329788 (driver's licence field) |
 | `DATE_OF_BIRTH` | 1 | 1 | | ai4p-329788; ai4p-303608 (a project date labelled as DOB) |
-| `FINANCIAL_ACCOUNT` | 1 | 1 | | ai4p-303608 (IBAN unlabelled); ai4p-469553 (student ID labelled as account) |
+| `FINANCIAL_ACCOUNT` | 1 | 1 | | ai4p-303608 (IBAN unlabelled); ai4p-469553 (student ID labelled as account; should be `NATIONAL_ID`) |
 
 Five of the seven missing spans come from a single example (ai4p-329788), a serialized
 dictionary whose values are all unlabelled. Errors cluster in a few examples rather than being
@@ -62,9 +74,12 @@ only as placeholders.
   scored a false positive. Recall against true PII can't be measured from gold alone.
 - **Exact-match F1 is noisy at the boundary.** Partial F1 is the more robust comparison when
   systems are close.
-- **Rankings are very unlikely to change.** The same gold applies to every system, and the main
-  gaps (0.557 vs 0.178 Exact F1) are far larger than this noise level. Close pairs (e.g.
-  `qlora-best` 0.557 vs `finetuned-8bit` 0.557) should be treated as ties.
+- **Rankings are very unlikely to change.** The noise is not neutral between systems: the
+  fine-tuned models learned ai4privacy's annotation habits, including its gaps. But even in the
+  best case for Presidio, where it finds every one of the ~144 unlabelled spans in `test`
+  (1,051 × 7/51) and each turns a false positive into a true positive, its Exact F1 rises from
+  0.178 to about 0.28, still far below `qlora-best` at 0.557. Close pairs (`finetuned-bf16` 0.563,
+  `qlora-best` 0.557, `finetuned-8bit` 0.557) should be treated as ties.
 
 ## README caveat
 
