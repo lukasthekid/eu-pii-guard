@@ -7,11 +7,12 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from eu_pii_guard.evaluation.compare import _fmt, _header, _row, load_reportable, summary_table
-from eu_pii_guard.evaluation.errors import NONE
+from eu_pii_guard.evaluation.errors import NONE, PAIRED
 
 ERRORS_SUFFIX = ".errors.json"
 ERROR_LABELS: dict[str, str] = {
     "missed": "Missed",
+    "miscopied": "Miscopied",
     "boundary": "Boundary",
     "wrong_type": "Wrong type",
     "wrong_type_and_boundary": "Wrong type + boundary",
@@ -86,7 +87,7 @@ def error_totals_table(reports: Sequence[dict]) -> str:
     lines = _header(["System", "FN", "FP", *ERROR_LABELS.values()])
     for report in reports:
         t = report["errors"]["totals"]
-        paired = t["boundary"] + t["wrong_type"] + t["wrong_type_and_boundary"]
+        paired = sum(t[c] for c in PAIRED)
         lines.append(
             _row(
                 [
@@ -130,10 +131,11 @@ def error_analysis_sections(reports: Sequence[dict]) -> list[str]:
         f"## Error Analysis (`{split}`)",
         "",
         (
-            "Exact-match errors by cause (`scripts/analyze_errors.py`). A boundary or wrong-type "
-            "error is one gold span paired with one overlapping prediction, so it counts once as "
-            "FN and once as FP. Missed = FN with no overlapping prediction; spurious = aligned "
-            "FP with no overlapping gold; hallucinated = text not found in the input."
+            "Exact-match errors by cause (`scripts/analyze_errors.py`). Miscopied, boundary and "
+            "wrong-type errors pair one gold span with one prediction, so each counts once as FN "
+            "and once as FP. Miscopied = the model emitted a near-copy (similarity >= 0.8) of a "
+            "gold span that failed to align; missed = FN with no matching prediction; spurious = "
+            "aligned FP with no overlapping gold; hallucinated = text not found in the input."
         ),
         "",
         error_totals_table(reports),

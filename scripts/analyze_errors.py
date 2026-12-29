@@ -25,12 +25,12 @@ def main() -> None:
     system_dir = args.results_dir / args.system
     meta = load_reportable(system_dir / f"{args.split}.json")["meta"]
     records = read_jsonl(system_dir / f"{args.split}.predictions.jsonl")
-    lengths = {d["uid"]: len(d["text"]) for d in read_jsonl(args.gold_dir / f"{args.split}.jsonl")}
+    texts = {d["uid"]: d["text"] for d in read_jsonl(args.gold_dir / f"{args.split}.jsonl")}
     if len(records) != meta["n"]:
         raise ValueError(f"{len(records)} predictions but results meta says n={meta['n']}")
 
     out = system_dir / f"{args.split}{ERRORS_SUFFIX}"
-    report = {"meta": meta, "errors": analyze_records(records, lengths)}
+    report = {"meta": meta, "errors": analyze_records(records, texts)}
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {out}: {report['errors']['totals']}")
 

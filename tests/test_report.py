@@ -143,6 +143,7 @@ def test_generate_figures_creates_1200px_pngs(tmp_path: Path):
 def _fake_errors(system: str) -> dict:
     row = {
         "missed": 3,
+        "miscopied": 2,
         "boundary": 2,
         "wrong_type": 1,
         "wrong_type_and_boundary": 0,
@@ -177,10 +178,10 @@ def test_load_results_skips_error_files_and_loads_them_separately(tmp_path: Path
 def test_error_tables():
     reports = [_fake_errors("presidio"), _fake_errors("qlora-best")]
     totals = error_totals_table(reports)
-    assert totals.splitlines()[0].startswith("| System | FN | FP | Missed | Boundary |")
-    assert "| qlora-best | 6 | 12 | 3 | 2 | 1 | 0 | 4 | 5 |" in totals
+    assert totals.splitlines()[0].startswith("| System | FN | FP | Missed | Miscopied |")
+    assert "| qlora-best | 8 | 14 | 3 | 2 | 2 | 1 | 0 | 4 | 5 |" in totals
     by_type = error_breakdown_table(reports[1], "by_type", "Gold / predicted type")
-    assert "| PERSON | 3 | 2 | 1 | 0 | 4 | 5 |" in by_type
+    assert "| PERSON | 3 | 2 | 2 | 1 | 0 | 4 | 5 |" in by_type
     by_length = error_breakdown_table(reports[1], "by_length", "Text chars")
     assert "| <100 | 7 | 3 |" in by_length
     confusion = confusion_table(reports[1])
