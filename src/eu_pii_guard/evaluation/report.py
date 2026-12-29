@@ -24,6 +24,7 @@ SYSTEM_ORDER: tuple[str, ...] = (
     "oracle",
     "presidio",
     "rules",
+    "gliner",
     "zeroshot-eurollm-1.7b-4bit-example",
     "zeroshot-eurollm-1.7b-4bit-fewshot",
     "zeroshot-eurollm-1.7b-4bit-fewshot-prefill",
@@ -45,6 +46,7 @@ SYSTEM_LABELS: dict[str, str] = {
     "oracle": "Oracle",
     "presidio": "Presidio",
     "rules": "Rules\n(regex)",
+    "gliner": "GLiNER\n(multi-PII)",
     "zeroshot-salamandra-2b-4bit-fewshot": "Salamandra-2B\n(zero-shot)",
     "qlora-best": "QLoRA Best\n(4-bit + LoRA)",
     "hybrid-qlora-best": "Hybrid\n(rules + QLoRA)",
@@ -340,6 +342,24 @@ def build_report(
                 breakdown_with_support_table(test_res, "type:"),
             ]
         )
+        gliner_res = next((r for r in test_res if r["meta"]["system"] == "gliner"), None)
+        if gliner_res is not None:
+            eps = gliner_res["perf"].get("examples_per_sec")
+            eps_str = f"{eps:.1f} examples/sec" if eps is not None else "n/a"
+            sections.extend(
+                [
+                    "",
+                    (
+                        "> **GLiNER note (`urchade/gliner_multi_pii-v1`, Apache-2.0):** "
+                        "Fine-tuned from `urchade/gliner_multi-v2.1` on "
+                        "`urchade/synthetic-pii-ner-mistral-v1` (synthetic Mistral data, not "
+                        "`ai4privacy/pii-masking-400k`), so there is no direct ai4privacy test "
+                        "contamination; `qlora-best` is in-domain on `test` whereas GLiNER is "
+                        f"out-of-domain. Detection threshold (`{gliner_res['meta'].get('threshold')}`) "
+                        f"was selected on `valid` only. Throughput on `test`: {eps_str}."
+                    ),
+                ]
+            )
 
     if "test" in by_split and any(
         r["meta"]["system"] == "hybrid-qlora-best" for r in by_split["test"]

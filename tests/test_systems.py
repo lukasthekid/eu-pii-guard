@@ -171,3 +171,29 @@ def test_hybrid_system_merges_rules_over_model_spans(tmp_path, monkeypatch):
     )
     assert pred.hallucinated == (T.PHONE,)
     assert pred.generation.generation_tps == 90.0
+
+
+def test_gliner_system_registered_and_builds(monkeypatch):
+    from eu_pii_guard.evaluation import gliner_baseline
+
+    system = SYSTEMS["gliner"]
+    assert system.kind == "gliner"
+    assert system.model_id == gliner_baseline.GLINER_MODEL_ID
+    assert system.model_revision == gliner_baseline.GLINER_REVISION
+    assert system.threshold == gliner_baseline.GLINER_DEFAULT_THRESHOLD
+
+    calls = []
+
+    def fake_factory(**kwargs):
+        calls.append(kwargs)
+        return lambda ex: None
+
+    monkeypatch.setattr(gliner_baseline, "gliner_predict_fn", fake_factory)
+    build_predict_fn(system, Path("."))
+    assert calls == [
+        {
+            "model_id": system.model_id,
+            "revision": system.model_revision,
+            "threshold": system.threshold,
+        }
+    ]

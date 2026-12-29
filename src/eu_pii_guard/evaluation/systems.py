@@ -5,6 +5,11 @@ from typing import Literal
 
 from eu_pii_guard.data.build import file_sha256
 from eu_pii_guard.data.chat_format import target_json
+from eu_pii_guard.evaluation.gliner_baseline import (
+    GLINER_DEFAULT_THRESHOLD,
+    GLINER_MODEL_ID,
+    GLINER_REVISION,
+)
 from eu_pii_guard.evaluation.runner import PredictFn
 from eu_pii_guard.infer.predict import Generation, Prediction, mlx_generator, predict
 from eu_pii_guard.infer.prompts import PROMPTS
@@ -15,12 +20,14 @@ from eu_pii_guard.schema import Example
 @dataclass(frozen=True)
 class System:
     name: str
-    kind: Literal["oracle", "mlx", "presidio", "rules", "hybrid"]
+    kind: Literal["oracle", "mlx", "presidio", "rules", "hybrid", "gliner"]
     model_id: str | None = None
+    model_revision: str | None = None
     model_path: str | None = None
     adapter_path: str | None = None
     quantization: str | None = None
     prompt: str = "example"
+    threshold: float | None = None
 
 
 ZERO_SHOT_BASES = (
@@ -52,6 +59,13 @@ SYSTEMS: dict[str, System] = {
             adapter_path="adapters/best",
             quantization="4bit",
             prompt="example",
+        ),
+        System(
+            name="gliner",
+            kind="gliner",
+            model_id=GLINER_MODEL_ID,
+            model_revision=GLINER_REVISION,
+            threshold=GLINER_DEFAULT_THRESHOLD,
         ),
         System(
             name="zeroshot-mistral-7b-4bit",
@@ -152,6 +166,14 @@ def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> Predi
         from eu_pii_guard.evaluation.presidio_baseline import presidio_predict_fn
 
         return presidio_predict_fn()
+    if system.kind == "gliner":
+        from eu_pii_guard.evaluation.gliner_baseline import gliner_predict_fn
+
+        return gliner_predict_fn(
+            model_id=system.model_id or GLINER_MODEL_ID,
+            revision=system.model_revision,
+            threshold=GLINER_DEFAULT_THRESHOLD if system.threshold is None else system.threshold,
+        )
     if system.model_path is None:
         raise ValueError(f"system {system.name!r} needs a model_path")
     adapter = str(root / system.adapter_path) if system.adapter_path else None

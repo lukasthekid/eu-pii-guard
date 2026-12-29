@@ -16,6 +16,7 @@ eu-pii-guard = "eu_pii_guard.cli:main"
 
 [project.optional-dependencies]
 baselines = [
+    "gliner>=0.2",
     "presidio-analyzer>=2.2.366",
     "spacy>=3.8.21",
 ]
