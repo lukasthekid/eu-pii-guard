@@ -1,15 +1,55 @@
 [project]
 name = "redaktpii"
 version = "0.1.0"
-description = "A sovereign EU LLM fine-tuned on a MacBook to redact GDPR personal data"
+description = "Offline GDPR PII redaction for DE/FR/IT/ES combining deterministic rules with a fine-tuned sovereign EU LLM"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Lukas Burtscher" }]
 requires-python = ">=3.12"
+keywords = [
+    "pii",
+    "gdpr",
+    "redaction",
+    "anonymization",
+    "privacy",
+    "nlp",
+    "llm",
+    "mlx",
+    "multilingual",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Legal Industry",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: German",
+    "Natural Language :: French",
+    "Natural Language :: Italian",
+    "Natural Language :: Spanish",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Text Processing :: Linguistic",
+]
 dependencies = [
     "huggingface-hub>=0.25",
     "mlx-lm>=0.32; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "torch>=2.4; sys_platform != 'darwin' or platform_machine != 'arm64'",
     "transformers>=4.45",
 ]
+
+[project.urls]
+Homepage = "https://github.com/lukasthekid/redaktPII"
+Repository = "https://github.com/lukasthekid/redaktPII"
+Issues = "https://github.com/lukasthekid/redaktPII/issues"
+Documentation = "https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md"
+"Model (MLX)" = "https://huggingface.co/lukastuwien/redaktPII-salamandra-2b-mlx"
+"Model (Transformers)" = "https://huggingface.co/lukastuwien/redaktPII-salamandra-2b"
 
 [project.scripts]
 redaktpii = "redaktpii.cli:main"
@@ -42,6 +82,15 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/redaktpii"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/redaktpii",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

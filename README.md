@@ -2,7 +2,7 @@
 
 A sovereign European LLM (`BSC-LT/salamandra-2b-instruct`), QLoRA fine-tuned on a 16 GB MacBook Pro with **Apple MLX** (no cloud GPUs), paired with deterministic rules to detect and redact GDPR-relevant personal data in **German, French, Italian, and Spanish** — 100% offline with zero data egress.
 
-![F1 by System on Test Set](docs/figures/f1_by_system.png)
+![F1 by System on Test Set](https://raw.githubusercontent.com/lukasthekid/redaktPII/main/docs/figures/f1_by_system.png)
 
 ## Why this project
 
@@ -14,7 +14,7 @@ Sending customer support tickets, legal notes, or HR documents to a US-hosted AP
 
 ## Key Results
 
-Full tables (per-language, per-entity-type, synthetic split, hard negatives, error analysis, and validation sweep) are generated deterministically in [`docs/results.md`](docs/results.md).
+Full tables (per-language, per-entity-type, synthetic split, hard negatives, error analysis, and validation sweep) are generated deterministically in [`docs/results.md`](https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md).
 
 ### Main Test Split (`test`, n = 1,000, DE / FR / IT / ES)
 
@@ -38,11 +38,11 @@ Full tables (per-language, per-entity-type, synthetic split, hard negatives, err
 
 Fusing and re-quantizing to 4-bit (`finetuned-4bit`) drops Exact F1 by 8.1 points (`0.557 → 0.476`), whereas serving the **unfused 4-bit base + bf16 LoRA (`qlora-best`)** matches 8-bit quality (`0.557`) while running faster (`97.3` vs `74.7` tok/s) and using less memory (`2.31` vs `3.01` GB).
 
-![Quantization Trade-off](docs/figures/quantization_tradeoff.png)
+![Quantization Trade-off](https://raw.githubusercontent.com/lukasthekid/redaktPII/main/docs/figures/quantization_tradeoff.png)
 
 ### Per-Language Breakdown
 
-![Per-Language Exact F1 Heatmap](docs/figures/lang_heatmap.png)
+![Per-Language Exact F1 Heatmap](https://raw.githubusercontent.com/lukasthekid/redaktPII/main/docs/figures/lang_heatmap.png)
 
 ### Hard-Negative URL Benchmark (`test_hard_negatives`, n = 200)
 
@@ -58,6 +58,12 @@ Inspired by real-world PII guardrails flagging numeric IDs inside URLs (e.g. `ht
 ### 1. Install
 
 ```bash
+pip install redaktpii
+```
+
+Or from source:
+
+```bash
 git clone https://github.com/lukasthekid/redaktPII.git
 cd redaktPII
 uv sync
@@ -65,15 +71,17 @@ uv sync
 
 ### 2. Offline CLI (`redaktpii redact`)
 
+Weights download once from the Hugging Face Hub on first run; after that, `redaktpii` runs 100% offline (`HF_HUB_OFFLINE=1`):
+
 ```bash
 echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." \
-  | HF_HUB_OFFLINE=1 uv run redaktpii redact
+  | redaktpii redact
 ```
 
-Or output aligned spans as JSON:
+Or output aligned spans as JSON (offline once cached):
 
 ```bash
-HF_HUB_OFFLINE=1 uv run redaktpii redact --json < document.txt
+HF_HUB_OFFLINE=1 redaktpii redact --json < document.txt
 ```
 
 Pass `--model PATH` (and optionally `--adapter PATH`) to point at any local MLX model directory, or `--no-rules` to disable the deterministic regex/checksum rules layer and run the LLM alone.
@@ -96,22 +104,22 @@ uv run python scripts/make_report.py
 
 ## Limitations
 
-- **Dataset label noise**: A manual audit of 50 `test` examples ([`docs/label-audit.md`](docs/label-audit.md)) found in-schema label errors in 10% of examples (95% CI 4–21%), mostly unlabelled PII (~12% of true PII spans), so absolute precision is understated, while the gaps between systems remain far larger than the noise.
+- **Dataset label noise**: A manual audit of 50 `test` examples ([`docs/label-audit.md`](https://github.com/lukasthekid/redaktPII/blob/main/docs/label-audit.md)) found in-schema label errors in 10% of examples (95% CI 4–21%), mostly unlabelled PII (~12% of true PII spans), so absolute precision is understated, while the gaps between systems remain far larger than the noise.
 - **Oracle ceiling is `0.999`, not `1.0`**: models emit entity text, not offsets, so `align` places each item at its first unused occurrence. One `test` gold span (`ai4p-328263`, a one-character `CREDENTIAL` `"N"`) occurs earlier in the text, which costs the oracle 1 FP + 1 FN out of 1,051 spans. Short gold spans are kept because most are real house numbers in `ADDRESS` (23 spans of ≤ 2 characters in `test`); filtering them would change the frozen gold sets.
 - **Entity coverage**: `IP_ADDRESS` has `0` support in the main `test` split and is evaluated only on `test_synthetic` (`n/a` in `test` tables).
 - **Non-commercial training data**: `ai4privacy/pii-masking-400k` carries a custom non-commercial licence, so the published weights are for non-commercial use only (CC-BY-NC-4.0).
 
 ## Docs & Architecture
 
-- Benchmark report: [`docs/results.md`](docs/results.md)
-- Label audit: [`docs/label-audit.md`](docs/label-audit.md)
-- Base model decision record: [`docs/decisions/0001-base-model.md`](docs/decisions/0001-base-model.md)
-- Design spec: [`docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md`](docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md)
-- Agentic coding setup: [`AGENTS.md`](AGENTS.md), `.cursor/rules/`, and `.cursor/skills/`
+- Benchmark report: [`docs/results.md`](https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md)
+- Label audit: [`docs/label-audit.md`](https://github.com/lukasthekid/redaktPII/blob/main/docs/label-audit.md)
+- Base model decision record: [`docs/decisions/0001-base-model.md`](https://github.com/lukasthekid/redaktPII/blob/main/docs/decisions/0001-base-model.md)
+- Design spec: [`docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md`](https://github.com/lukasthekid/redaktPII/blob/main/docs/superpowers/specs/2026-12-22-eu-pii-guard-design.md)
+- Agentic coding setup: [`AGENTS.md`](https://github.com/lukasthekid/redaktPII/blob/main/AGENTS.md), `.cursor/rules/`, and `.cursor/skills/`
 
 ## Licences
 
-- Code in this repository: [MIT](LICENSE).
+- Code in this repository: [MIT](https://github.com/lukasthekid/redaktPII/blob/main/LICENSE).
 - Fine-tuned weights: **CC-BY-NC-4.0**, non-commercial use only, on Hugging Face as [`lukastuwien/redaktPII-salamandra-2b`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b) (`transformers`) and [`lukastuwien/redaktPII-salamandra-2b-mlx`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b-mlx) (Apple MLX).
 - Base model: `BSC-LT/salamandra-2b-instruct` (Apache-2.0).
 - Training/eval dataset: `ai4privacy/pii-masking-400k` by [AI4Privacy](https://huggingface.co/ai4privacy) (custom non-commercial licence; processed data is not committed to this repo). For commercial use of models trained on it, contact licensing@ai4privacy.com.

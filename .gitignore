@@ -17,3 +17,6 @@ __pycache__/
 # Benchmark outputs: per-example predictions contain ai4privacy text
 results/**/*.predictions.jsonl
 results/scratch/
+
+# Build artifacts
+/dist/
