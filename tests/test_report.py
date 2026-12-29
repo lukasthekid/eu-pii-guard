@@ -4,6 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 from eu_pii_guard.evaluation.report import (
+    SYSTEM_LABELS,
     breakdown_with_support_table,
     build_report,
     confusion_table,
@@ -238,3 +239,11 @@ def test_committed_report_matches_generator():
     error_reports = load_error_reports(Path("results"), "valid")
     committed = Path("docs/results.md").read_text(encoding="utf-8")
     assert build_report(by_split, error_reports=error_reports) == committed
+
+
+def test_every_committed_test_system_has_display_label():
+    by_split = load_results_by_split(Path("results"))
+    missing = [
+        r["meta"]["system"] for r in by_split["test"] if r["meta"]["system"] not in SYSTEM_LABELS
+    ]
+    assert missing == []
