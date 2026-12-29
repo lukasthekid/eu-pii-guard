@@ -10,6 +10,7 @@ from eu_pii_guard.evaluation.report import (
     error_breakdown_table,
     error_totals_table,
     generate_figures,
+    hybrid_per_type_table,
     load_error_reports,
     load_results_by_split,
 )
@@ -197,6 +198,26 @@ def test_build_report_adds_error_analysis_section():
     assert "## Error Analysis (`valid`)" in report
     assert "### Confusion Matrix: qlora-best" in report
     assert "## Error Analysis" not in build_report(by_split)
+
+
+def test_hybrid_per_type_table_and_report_section():
+    test_res = [
+        _fake_result("rules", f1=0.25),
+        _fake_result("qlora-best", f1=0.55),
+        _fake_result("hybrid-qlora-best", f1=0.62),
+    ]
+    table = hybrid_per_type_table(test_res)
+    assert (
+        "| Entity Type | Support | rules P/R/F1 | qlora-best P/R/F1 | hybrid-qlora-best P/R/F1 |"
+        in table
+    )
+    assert (
+        "| PERSON | 12 | 0.250 / 0.250 / 0.250 | 0.550 / 0.550 / 0.550 | 0.620 / 0.620 / 0.620 |"
+        in table
+    )
+    assert "| IBAN | 0 | n/a | n/a | n/a |" in table
+    report = build_report({"test": test_res})
+    assert "## Hybrid Rules + Model Study" in report
 
 
 def test_committed_results_build_deterministically():

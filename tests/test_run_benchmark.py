@@ -170,3 +170,21 @@ def test_meta_records_decoding_and_mlx_version(tmp_path):
     assert meta["adapter_sha256"] is None
     assert meta["decoding"] is None
     assert "mlx" in meta
+
+
+def test_weights_meta_hashes_hybrid_and_skips_rules(tmp_path):
+    from eu_pii_guard.evaluation.systems import System
+
+    (tmp_path / "m").mkdir()
+    (tmp_path / "m" / "config.json").write_text("{}")
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "adapter_config.json").write_text("{}")
+
+    hybrid = System(name="h", kind="hybrid", model_path="m", adapter_path="a")
+    meta = run_benchmark.weights_meta(hybrid, tmp_path)
+    assert len(meta["model_sha256"]) == 64
+    assert len(meta["adapter_sha256"]) == 64
+    assert meta["decoding"] == "greedy"
+
+    rules_meta = run_benchmark.weights_meta(System(name="r", kind="rules"), tmp_path)
+    assert rules_meta == {"model_sha256": None, "adapter_sha256": None, "decoding": None}
