@@ -73,7 +73,7 @@ Or output aligned spans as JSON:
 HF_HUB_OFFLINE=1 uv run redaktpii redact --json < document.txt
 ```
 
-Pass `--model PATH` (and optionally `--adapter PATH`) to point at any local MLX model directory.
+Pass `--model PATH` (and optionally `--adapter PATH`) to point at any local MLX model directory, or `--no-rules` to disable the deterministic regex/checksum rules layer and run the LLM alone.
 
 ### 3. Offline Gradio Demo
 

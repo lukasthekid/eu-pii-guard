@@ -13,7 +13,7 @@ import gradio as gr
 
 from redaktpii.infer.highlight import spans_to_highlighted
 from redaktpii.infer.loading import BACKENDS, Backend, default_backend, load_generator
-from redaktpii.infer.predict import GenerateFn, Generation, predict
+from redaktpii.infer.predict import GenerateFn, Generation, predict, predict_hybrid
 from redaktpii.infer.redact import redact
 
 EXAMPLES: list[list[str]] = [
@@ -51,9 +51,11 @@ COLOR_MAP: dict[str, str] = {
     "PHONE": "#FEF3C7",
     "ADDRESS": "#FCE7F3",
     "DATE_OF_BIRTH": "#E0E7FF",
-    "IBAN": "#FEE2E2",
     "NATIONAL_ID": "#F3E8FF",
-    "CREDIT_CARD": "#FFEDD5",
+    "TAX_ID": "#CCFBF1",
+    "FINANCIAL_ACCOUNT": "#FEE2E2",
+    "CREDENTIAL": "#FFEDD5",
+    "IP_ADDRESS": "#E2E8F0",
 }
 
 
@@ -75,15 +77,17 @@ def build_demo(
     adapter: str | None = None,
     max_tokens: int = 512,
     backend: Backend | None = None,
+    use_rules: bool = True,
 ) -> gr.Blocks:
     backend = backend or default_backend()
     generate = single_thread_generator(model, adapter, max_tokens, backend)
+    mode_label = "hybrid (rules + LLM)" if use_rules else "LLM only"
 
     def run_redaction(text: str):
         if not text.strip():
             return [], "", "Enter text above and click **Redact**."
         t0 = time.perf_counter()
-        prediction = predict(text, generate)
+        prediction = predict_hybrid(text, generate) if use_rules else predict(text, generate)
         elapsed_ms = (time.perf_counter() - t0) * 1000
         highlighted = spans_to_highlighted(text, prediction.spans)
         redacted = redact(text, prediction.spans)
@@ -93,14 +97,14 @@ def build_demo(
             f"**Latency:** {elapsed_ms:.0f} ms &nbsp;|&nbsp; "
             f"**Throughput:** {g.generation_tps:.1f} tok/s &nbsp;|&nbsp; "
             f"**Peak Memory:** {g.peak_memory_gb:.2f} GB &nbsp;|&nbsp; "
-            f"**Backend:** {backend}"
+            f"**Mode:** {mode_label} ({backend})"
         )
         return highlighted, redacted, stats
 
     with gr.Blocks(title="redaktPII — Offline GDPR PII Redaction") as demo:
         gr.Markdown(
             "# redaktPII — Offline Sovereign GDPR PII Redaction\n"
-            "Fine-tuned **Salamandra-2B** running locally on your machine "
+            "Deterministic rules + fine-tuned **Salamandra-2B** running locally on your machine "
             "with zero data egress."
         )
         with gr.Row():
@@ -142,10 +146,13 @@ def main() -> None:
     parser.add_argument("--adapter", default=None)
     parser.add_argument("--backend", choices=BACKENDS, default=None)
     parser.add_argument("--max-tokens", type=int, default=512)
+    parser.add_argument("--no-rules", action="store_true", help="Run the LLM without rules.")
     parser.add_argument("--port", type=int, default=7860)
     args = parser.parse_args()
 
-    demo = build_demo(args.model, args.adapter, args.max_tokens, args.backend)
+    demo = build_demo(
+        args.model, args.adapter, args.max_tokens, args.backend, use_rules=not args.no_rules
+    )
     demo.launch(server_name="127.0.0.1", server_port=args.port, share=False)
 
 

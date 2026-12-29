@@ -36,7 +36,7 @@ echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." | redaktpi
 # Bitte kontaktieren Sie [PERSON] unter [EMAIL].
 ```
 
-On Apple Silicon, the CLI uses this repo automatically. `--json` returns character offsets for every entity. Weights download once; after that it works offline.
+On Apple Silicon, the CLI uses this repo automatically and unions its predictions with deterministic regex/checksum rules (`EMAIL`, `PHONE`, `FINANCIAL_ACCOUNT`, `IP_ADDRESS`) by default (**0.616** Exact F1 on `test`); pass `--no-rules` for pure-LLM mode. `--json` returns character offsets for every entity. Weights download once; after that it works offline.
 
 ### Plain `mlx-lm`
 
@@ -79,7 +79,8 @@ Span-level scores on 1,000 held-out multilingual examples (`test` split), measur
 | Merged bf16 | 0.563 | 0.584 | 44.2 | 4.96 GB |
 | Merged 8-bit | 0.557 | 0.577 | 74.7 | 3.01 GB |
 | Merged and re-quantized 4-bit | 0.476 | 0.494 | 139.8 | 1.97 GB |
-| **This repo: 4-bit base + bf16 adapter** | **0.557** | **0.576** | **97.3** | **2.31 GB** |
+| **This repo alone: 4-bit base + bf16 adapter** | **0.557** | **0.576** | **97.3** | **2.31 GB** |
+| **redaktPII CLI default (this repo + deterministic rules)** | **0.616** | **0.641** | **63.9** | **2.31 GB** |
 
 | Language | DE | FR | IT | ES |
 |---|---:|---:|---:|---:|

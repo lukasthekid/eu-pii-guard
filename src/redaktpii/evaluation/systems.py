@@ -1,5 +1,5 @@
 import hashlib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
@@ -11,9 +11,15 @@ from redaktpii.evaluation.gliner_baseline import (
     GLINER_REVISION,
 )
 from redaktpii.evaluation.runner import PredictFn
-from redaktpii.infer.predict import Generation, Prediction, mlx_generator, predict
+from redaktpii.infer.predict import (
+    Generation,
+    Prediction,
+    mlx_generator,
+    predict,
+    predict_hybrid,
+)
 from redaktpii.infer.prompts import PROMPTS
-from redaktpii.infer.rules import detect_rules, merge_spans
+from redaktpii.infer.rules import detect_rules
 from redaktpii.schema import Example
 
 
@@ -180,11 +186,5 @@ def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> Predi
     generate = mlx_generator(str(root / system.model_path), adapter, max_tokens)
     prompt = PROMPTS[system.prompt]
     if system.kind == "hybrid":
-
-        def hybrid_predict(example: Example) -> Prediction:
-            model_pred = predict(example.text, generate, prompt)
-            merged = merge_spans(detect_rules(example.text), model_pred.spans)
-            return replace(model_pred, spans=tuple(merged))
-
-        return hybrid_predict
+        return lambda example: predict_hybrid(example.text, generate, prompt)
     return lambda example: predict(example.text, generate, prompt)

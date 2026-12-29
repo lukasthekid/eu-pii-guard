@@ -35,7 +35,7 @@ echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." | redaktpi
 # Bitte kontaktieren Sie [PERSON] unter [EMAIL].
 ```
 
-`redaktpii redact --json` returns character offsets for every entity. Weights download once; after that it works offline.
+`redaktpii redact --json` returns character offsets for every entity. By default the CLI combines these weights with deterministic regex/checksum rules (`EMAIL`, `PHONE`, `FINANCIAL_ACCOUNT`, `IP_ADDRESS`) for higher recall (**0.616** Exact F1 on `test` with the MLX build); pass `--no-rules` to run the LLM alone. Weights download once; after that it works offline.
 
 ### Plain `transformers`
 
@@ -80,7 +80,8 @@ Span-level scores on 1,000 held-out multilingual examples (`test` split). Exact 
 |---|---:|---:|---:|---:|
 | Microsoft Presidio | 0.178 | 0.281 | 0.151 | 0.216 |
 | Salamandra-2B, zero-shot (few-shot prompt) | 0.112 | 0.128 | 0.097 | 0.132 |
-| **This model (bf16)** | **0.563** | **0.584** | **0.631** | **0.508** |
+| **This model alone (bf16)** | **0.563** | **0.584** | **0.631** | **0.508** |
+| **redaktPII CLI default (MLX weights + deterministic rules)** | **0.616** | **0.641** | **0.658** | **0.579** |
 
 | Language | DE | FR | IT | ES |
 |---|---:|---:|---:|---:|

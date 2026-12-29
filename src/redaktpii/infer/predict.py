@@ -3,6 +3,7 @@ from typing import Protocol
 
 from redaktpii.infer.align import align, count_entities, parse_prediction
 from redaktpii.infer.prompts import DEFAULT_PROMPT, PromptVariant
+from redaktpii.infer.rules import detect_rules, merge_spans
 from redaktpii.schema import EntityType, Span
 
 
@@ -46,6 +47,15 @@ def predict(text: str, generate: GenerateFn, prompt: PromptVariant = DEFAULT_PRO
         duplicate_items=sum(value in text for _, value in unaligned),
         generation=generation,
     )
+
+
+def predict_hybrid(
+    text: str, generate: GenerateFn, prompt: PromptVariant = DEFAULT_PROMPT
+) -> Prediction:
+    """Run the LLM and union its spans with deterministic regex/checksum rules."""
+    model_pred = predict(text, generate, prompt)
+    merged = merge_spans(detect_rules(text), model_pred.spans)
+    return replace(model_pred, spans=tuple(merged))
 
 
 def _fold_system_message(messages: list[dict[str, str]]) -> list[dict[str, str]]:
