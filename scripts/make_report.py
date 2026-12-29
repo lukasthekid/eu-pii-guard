@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from eu_pii_guard.evaluation.report import (
+from redaktpii.evaluation.report import (
     build_report,
     generate_figures,
     load_error_reports,

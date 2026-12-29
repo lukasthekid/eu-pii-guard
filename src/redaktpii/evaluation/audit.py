@@ -1,8 +1,8 @@
 import random
 from collections.abc import Sequence
 
-from eu_pii_guard.infer.highlight import spans_to_highlighted
-from eu_pii_guard.schema import Example
+from redaktpii.infer.highlight import spans_to_highlighted
+from redaktpii.schema import Example
 
 CHECKLIST = ("missing PII", "wrong type", "wrong boundaries")
 

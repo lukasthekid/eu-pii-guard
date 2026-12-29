@@ -1,4 +1,4 @@
-# AGENTS.md — eu-pii-guard
+# AGENTS.md — redaktPII
 
 A sovereign EU LLM (Salamandra-2B / EuroLLM-1.7B) fine-tuned with Apple MLX on a 16 GB M1 Pro
 to detect and redact GDPR personal data in German, French, Italian and Spanish, plus a
@@ -23,11 +23,11 @@ uv run python scripts/run_benchmark.py --system zeroshot-salamandra-2b-4bit-fews
 
 | Path | Contents |
 |---|---|
-| `src/eu_pii_guard/schema.py` | `EntityType` (10 types), `Span`, `Example`, `LANGUAGES` |
-| `src/eu_pii_guard/data/` | ai4privacy loader, synthetic generator, chat format, splits, build |
-| `src/eu_pii_guard/infer/` | `parse_prediction`, `align`, `redact`; `predict` with `mlx_generator` / `transformers_generator`; `loading.load_generator` picks the backend and downloads Hub weights |
-| `src/eu_pii_guard/cli.py`, `demo/app.py` | `eu-pii-guard redact` CLI and the local Gradio demo |
-| `src/eu_pii_guard/evaluation/` | metrics (`Counts`, `match_counts`, `evaluate`), runner (`score_split`), systems (`SYSTEMS`, `weights_sha256`) |
+| `src/redaktpii/schema.py` | `EntityType` (10 types), `Span`, `Example`, `LANGUAGES` |
+| `src/redaktpii/data/` | ai4privacy loader, synthetic generator, chat format, splits, build |
+| `src/redaktpii/infer/` | `parse_prediction`, `align`, `redact`; `predict` with `mlx_generator` / `transformers_generator`; `loading.load_generator` picks the backend and downloads Hub weights |
+| `src/redaktpii/cli.py`, `demo/app.py` | `redaktpii redact` CLI and the local Gradio demo |
+| `src/redaktpii/evaluation/` | metrics (`Counts`, `match_counts`, `evaluate`), runner (`score_split`), systems (`SYSTEMS`, `weights_sha256`) |
 | `scripts/` | thin CLIs; logic lives in the package and is unit-tested |
 | `scripts/run_benchmark.py` | scores a registered system on a gold split into `results/` |
 | `results/` | committed `<system>/<split>.json`; git-ignored `*.predictions.jsonl` and `scratch/` (limited and dirty runs) |

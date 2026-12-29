@@ -1,7 +1,7 @@
 import json
 from collections.abc import Iterable
 
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.schema import EntityType, Span
 
 _DECODER = json.JSONDecoder()
 _VALID_TYPES = frozenset(t.value for t in EntityType)

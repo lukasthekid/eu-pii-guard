@@ -1,6 +1,6 @@
 ---
 name: creating-issues
-description: Files GitHub issues for eu-pii-guard using the project's template, labels and milestones. Use when the user asks to create a ticket, issue, feature, task or follow-up, or when work uncovers out-of-scope items that should be tracked.
+description: Files GitHub issues for redaktPII using the project's template, labels and milestones. Use when the user asks to create a ticket, issue, feature, task or follow-up, or when work uncovers out-of-scope items that should be tracked.
 ---
 
 # Creating issues

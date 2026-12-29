@@ -1,5 +1,5 @@
-from eu_pii_guard.infer.highlight import spans_to_highlighted
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.infer.highlight import spans_to_highlighted
+from redaktpii.schema import EntityType, Span
 
 
 def test_spans_to_highlighted_splits_text_and_labels():

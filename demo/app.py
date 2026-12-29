@@ -1,4 +1,4 @@
-"""Offline Gradio demo app for eu-pii-guard."""
+"""Offline Gradio demo app for redaktPII."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
 
 import gradio as gr
 
-from eu_pii_guard.infer.highlight import spans_to_highlighted
-from eu_pii_guard.infer.loading import BACKENDS, Backend, default_backend, load_generator
-from eu_pii_guard.infer.predict import GenerateFn, Generation, predict
-from eu_pii_guard.infer.redact import redact
+from redaktpii.infer.highlight import spans_to_highlighted
+from redaktpii.infer.loading import BACKENDS, Backend, default_backend, load_generator
+from redaktpii.infer.predict import GenerateFn, Generation, predict
+from redaktpii.infer.redact import redact
 
 EXAMPLES: list[list[str]] = [
     [
@@ -97,9 +97,9 @@ def build_demo(
         )
         return highlighted, redacted, stats
 
-    with gr.Blocks(title="eu-pii-guard — Offline GDPR PII Redaction") as demo:
+    with gr.Blocks(title="redaktPII — Offline GDPR PII Redaction") as demo:
         gr.Markdown(
-            "# eu-pii-guard — Offline Sovereign GDPR PII Redaction\n"
+            "# redaktPII — Offline Sovereign GDPR PII Redaction\n"
             "Fine-tuned **Salamandra-2B** running locally on your machine "
             "with zero data egress."
         )
@@ -137,7 +137,7 @@ def build_demo(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Launch the offline eu-pii-guard Gradio demo.")
+    parser = argparse.ArgumentParser(description="Launch the offline redaktPII Gradio demo.")
     parser.add_argument("--model", default=None, help="Local directory or Hub repo id.")
     parser.add_argument("--adapter", default=None)
     parser.add_argument("--backend", choices=BACKENDS, default=None)

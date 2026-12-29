@@ -1,6 +1,6 @@
-from eu_pii_guard.infer.redact import redact
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.infer.redact import redact
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 
 def test_redact_replaces_spans_with_type_tags():

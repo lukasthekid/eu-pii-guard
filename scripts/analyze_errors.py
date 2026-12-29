@@ -8,11 +8,11 @@ import argparse
 import json
 from pathlib import Path
 
-from eu_pii_guard.data.build import file_sha256
-from eu_pii_guard.evaluation.compare import load_reportable
-from eu_pii_guard.evaluation.errors import analyze_records, check_same_run
-from eu_pii_guard.evaluation.report import ERRORS_SUFFIX
-from eu_pii_guard.io import read_jsonl
+from redaktpii.data.build import file_sha256
+from redaktpii.evaluation.compare import load_reportable
+from redaktpii.evaluation.errors import analyze_records, check_same_run
+from redaktpii.evaluation.report import ERRORS_SUFFIX
+from redaktpii.io import read_jsonl
 
 
 def main() -> None:

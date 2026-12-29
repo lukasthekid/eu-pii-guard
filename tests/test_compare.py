@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from eu_pii_guard.evaluation.compare import breakdown_table, load_reportable, summary_table
-from eu_pii_guard.evaluation.runner import score_records
+from redaktpii.evaluation.compare import breakdown_table, load_reportable, summary_table
+from redaktpii.evaluation.runner import score_records
 
 
 def record(language, gold, pred, hallucinated=(), parse_failed=False, tps=50.0):

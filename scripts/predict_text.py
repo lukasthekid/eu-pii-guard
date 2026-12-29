@@ -3,9 +3,9 @@
 import argparse
 import json
 
-from eu_pii_guard.infer.predict import mlx_generator, predict
-from eu_pii_guard.infer.prompts import PROMPTS
-from eu_pii_guard.infer.redact import redact
+from redaktpii.infer.predict import mlx_generator, predict
+from redaktpii.infer.prompts import PROMPTS
+from redaktpii.infer.redact import redact
 
 
 def main() -> None:

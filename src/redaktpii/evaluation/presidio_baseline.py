@@ -1,4 +1,4 @@
-"""Presidio baseline mapped to eu-pii-guard's 10-type EntityType schema.
+"""Presidio baseline mapped to redaktPII's 10-type EntityType schema.
 
 Mapping decisions (built-in Presidio recognisers only, no custom recognisers):
 - PERSON -> PERSON
@@ -16,9 +16,9 @@ Mapping decisions (built-in Presidio recognisers only, no custom recognisers):
 
 from collections.abc import Iterable
 
-from eu_pii_guard.evaluation.runner import PredictFn
-from eu_pii_guard.infer.predict import Generation, Prediction
-from eu_pii_guard.schema import EntityType, Example, Span
+from redaktpii.evaluation.runner import PredictFn
+from redaktpii.infer.predict import Generation, Prediction
+from redaktpii.schema import EntityType, Example, Span
 
 SPACY_MODELS: dict[str, str] = {
     "de": "de_core_news_sm",

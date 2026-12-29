@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from eu_pii_guard.evaluation.errors import (
+from redaktpii.evaluation.errors import (
     NONE,
     PAIRED,
     analyze_records,
@@ -11,9 +11,9 @@ from eu_pii_guard.evaluation.errors import (
     hallucinated_values,
     length_bucket,
 )
-from eu_pii_guard.evaluation.runner import score_records
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.evaluation.runner import score_records
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 TEXT = "Anna Weber, anna.weber@example.de, Hauptstr. 5"
 

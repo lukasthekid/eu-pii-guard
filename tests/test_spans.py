@@ -1,6 +1,6 @@
-from eu_pii_guard.data.spans import merge_adjacent
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.data.spans import merge_adjacent
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 
 def test_merges_given_name_and_surname():

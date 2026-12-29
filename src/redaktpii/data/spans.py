@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.schema import EntityType, Span
 
 MERGEABLE_TYPES = frozenset({EntityType.PERSON, EntityType.ADDRESS})
 MERGE_GAP_CHARS = frozenset(" ,")

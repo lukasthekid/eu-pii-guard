@@ -1,14 +1,14 @@
 import pytest
 
-from eu_pii_guard.data.ai4privacy import (
+from redaktpii.data.ai4privacy import (
     AI4PRIVACY_LABELS,
     MAX_CHARS,
     keep_row,
     map_label,
     row_to_example,
 )
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 
 def make_row(text, masks, language="de", uid=7):

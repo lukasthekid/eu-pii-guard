@@ -1,6 +1,6 @@
-from eu_pii_guard.data.chat_format import prompt_messages
-from eu_pii_guard.infer.align import align, parse_prediction
-from eu_pii_guard.infer.prompts import (
+from redaktpii.data.chat_format import prompt_messages
+from redaktpii.infer.align import align, parse_prediction
+from redaktpii.infer.prompts import (
     DEFAULT_PROMPT,
     DEMONSTRATIONS,
     FEWSHOT_SYSTEM_PROMPT,

@@ -1,5 +1,5 @@
 [project]
-name = "eu-pii-guard"
+name = "redaktpii"
 version = "0.1.0"
 description = "A sovereign EU LLM fine-tuned on a MacBook to redact GDPR personal data"
 readme = "README.md"
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-eu-pii-guard = "eu_pii_guard.cli:main"
+redaktpii = "redaktpii.cli:main"
 
 [project.optional-dependencies]
 baselines = [
@@ -41,7 +41,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/eu_pii_guard"]
+packages = ["src/redaktpii"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

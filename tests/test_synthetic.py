@@ -6,7 +6,7 @@ from functools import partial
 import pytest
 from faker import Faker
 
-from eu_pii_guard.data.synthetic import (
+from redaktpii.data.synthetic import (
     LOCALES,
     PLACEHOLDER,
     TEMPLATES,
@@ -14,7 +14,7 @@ from eu_pii_guard.data.synthetic import (
     fill_template,
     generate,
 )
-from eu_pii_guard.schema import LANGUAGES, EntityType, Span
+from redaktpii.schema import LANGUAGES, EntityType, Span
 
 GERMAN_TITLES = {"Herr", "Frau", "Dr.", "Ing.", "Dipl.-Ing.", "Prof.", "Univ.Prof.", "Mag."}
 GERMAN_SUFFIXES = {"B.Sc.", "B.A.", "B.Eng.", "MBA."}
@@ -111,7 +111,7 @@ def test_generated_spans_have_no_edge_whitespace():
 
 GENERATE_DIGEST = """
 import hashlib, json
-from eu_pii_guard.data.synthetic import generate
+from redaktpii.data.synthetic import generate
 examples = generate(40, seed=3) + generate(40, seed=3, held_out=True)
 payload = json.dumps([e.to_dict() for e in examples], sort_keys=True)
 print(hashlib.sha256(payload.encode()).hexdigest())

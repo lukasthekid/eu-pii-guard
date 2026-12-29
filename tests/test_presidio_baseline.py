@@ -1,11 +1,11 @@
 import pytest
 
-from eu_pii_guard.evaluation.presidio_baseline import (
+from redaktpii.evaluation.presidio_baseline import (
     PRESIDIO_LABEL_MAP,
     map_presidio_label,
     results_to_spans,
 )
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.schema import EntityType, Span
 
 
 @pytest.mark.parametrize(

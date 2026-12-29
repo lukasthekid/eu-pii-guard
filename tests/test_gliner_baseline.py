@@ -1,6 +1,6 @@
 import pytest
 
-from eu_pii_guard.evaluation.gliner_baseline import (
+from redaktpii.evaluation.gliner_baseline import (
     GLINER_LABEL_MAP,
     GLINER_MODEL_ID,
     GLINER_REVISION,
@@ -8,8 +8,8 @@ from eu_pii_guard.evaluation.gliner_baseline import (
     gliner_predict_fn,
     map_gliner_label,
 )
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Example, Span
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Example, Span
 
 
 @pytest.mark.parametrize(

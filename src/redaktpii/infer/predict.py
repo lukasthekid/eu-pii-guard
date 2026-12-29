@@ -1,9 +1,9 @@
 from dataclasses import dataclass, replace
 from typing import Protocol
 
-from eu_pii_guard.infer.align import align, count_entities, parse_prediction
-from eu_pii_guard.infer.prompts import DEFAULT_PROMPT, PromptVariant
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.infer.align import align, count_entities, parse_prediction
+from redaktpii.infer.prompts import DEFAULT_PROMPT, PromptVariant
+from redaktpii.schema import EntityType, Span
 
 
 @dataclass(frozen=True)

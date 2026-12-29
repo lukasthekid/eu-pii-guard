@@ -1,7 +1,7 @@
 import pytest
 
-from eu_pii_guard.evaluation.metrics import Counts
-from eu_pii_guard.evaluation.runner import (
+from redaktpii.evaluation.metrics import Counts
+from redaktpii.evaluation.runner import (
     METRIC_KEYS,
     example_record,
     metric_row,
@@ -9,8 +9,8 @@ from eu_pii_guard.evaluation.runner import (
     score_records,
     score_split,
 )
-from eu_pii_guard.infer.predict import Generation, Prediction
-from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
+from redaktpii.infer.predict import Generation, Prediction
+from redaktpii.schema import LANGUAGES, EntityType, Example, Span
 
 T = EntityType
 MAX_PERSON = (Span(0, 3, T.PERSON),)
@@ -270,6 +270,6 @@ def test_score_records_empty():
     "latencies,expected", [([1.0], 1.0), ([float(i) for i in range(1, 21)], 19.0)]
 )
 def test_p95_nearest_rank(latencies, expected):
-    from eu_pii_guard.evaluation.runner import _p95
+    from redaktpii.evaluation.runner import _p95
 
     assert _p95(latencies) == expected

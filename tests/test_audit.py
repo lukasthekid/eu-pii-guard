@@ -1,6 +1,6 @@
-from eu_pii_guard.evaluation.audit import render_audit, render_example, sample_examples
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Example, Span
+from redaktpii.evaluation.audit import render_audit, render_example, sample_examples
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Example, Span
 
 
 def make(uid: str, language: str = "de") -> Example:

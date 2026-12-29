@@ -20,19 +20,19 @@ tags:
   - lora
 ---
 
-# eu-pii-guard · Salamandra-2B · MLX
+# redaktPII · Salamandra-2B · MLX
 
 A 2B-parameter European LLM fine-tuned to find and redact **GDPR personal data** in **German, French, Italian and Spanish** text. It runs fully offline on Apple Silicon.
 
-This repo is the Apple MLX build: the 4-bit Salamandra-2B base plus the bf16 LoRA adapter in `adapter/`. In the benchmark this combination matches 8-bit quality at about 97 tokens/s and 2.3 GB of memory. For Linux, Windows or GPUs, use [`lukastuwien/eu-pii-guard-salamandra-2b`](https://huggingface.co/lukastuwien/eu-pii-guard-salamandra-2b).
+This repo is the Apple MLX build: the 4-bit Salamandra-2B base plus the bf16 LoRA adapter in `adapter/`. In the benchmark this combination matches 8-bit quality at about 97 tokens/s and 2.3 GB of memory. For Linux, Windows or GPUs, use [`lukastuwien/redaktPII-salamandra-2b`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b).
 
-Code, benchmark and training recipe: [github.com/lukasthekid/eu-pii-guard](https://github.com/lukasthekid/eu-pii-guard)
+Code, benchmark and training recipe: [github.com/lukasthekid/redaktPII](https://github.com/lukasthekid/redaktPII)
 
 ## Quickstart
 
 ```bash
-pip install eu-pii-guard
-echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." | eu-pii-guard redact
+pip install redaktpii
+echo "Bitte kontaktieren Sie Anna Weber unter anna.weber@example.de." | redaktpii redact
 # Bitte kontaktieren Sie [PERSON] unter [EMAIL].
 ```
 
@@ -44,7 +44,7 @@ On Apple Silicon, the CLI uses this repo automatically. `--json` returns charact
 from huggingface_hub import snapshot_download
 from mlx_lm import generate, load
 
-path = snapshot_download("lukastuwien/eu-pii-guard-salamandra-2b-mlx")
+path = snapshot_download("lukastuwien/redaktPII-salamandra-2b-mlx")
 model, tokenizer = load(path, adapter_path=f"{path}/adapter")
 
 SYSTEM = (
@@ -85,7 +85,7 @@ Span-level scores on 1,000 held-out multilingual examples (`test` split), measur
 |---|---:|---:|---:|---:|
 | Exact F1 | 0.550 | 0.536 | 0.528 | 0.613 |
 
-On 200 synthetic texts full of digit-heavy URLs, this model produced **0 false positives inside URLs**, versus 156 for Presidio (121 of them flagged as `PHONE`). Full tables are in the [benchmark report](https://github.com/lukasthekid/eu-pii-guard/blob/main/docs/results.md).
+On 200 synthetic texts full of digit-heavy URLs, this model produced **0 false positives inside URLs**, versus 156 for Presidio (121 of them flagged as `PHONE`). Full tables are in the [benchmark report](https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md).
 
 ## Training
 

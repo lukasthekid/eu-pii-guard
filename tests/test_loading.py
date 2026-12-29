@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from eu_pii_guard.infer.loading import (
+from redaktpii.infer.loading import (
     ADAPTER_SUBDIR,
     DEFAULT_REPOS,
     default_backend,
@@ -64,6 +64,13 @@ def test_explicit_adapter_wins_and_empty_string_disables(tmp_path: Path):
     _, explicit = resolve_weights(str(tmp_path), "adapters/x", "mlx", download=_no_download)
     _, disabled = resolve_weights(str(tmp_path), "", "mlx", download=_no_download)
     assert (explicit, disabled) == ("adapters/x", None)
+
+
+def test_default_repos_use_redaktpii_hub_ids():
+    assert DEFAULT_REPOS == {
+        "mlx": "lukastuwien/redaktPII-salamandra-2b-mlx",
+        "transformers": "lukastuwien/redaktPII-salamandra-2b",
+    }
 
 
 def test_transformers_rejects_an_adapter(tmp_path: Path):

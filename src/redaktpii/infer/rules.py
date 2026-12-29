@@ -6,7 +6,7 @@ import ipaddress
 import re
 from collections.abc import Sequence
 
-from eu_pii_guard.schema import EntityType, Span
+from redaktpii.schema import EntityType, Span
 
 _URL_RE = re.compile(r"(?:https?|ftp)://[^\s<>'\"\])},;]+|www\.[^\s<>'\"\])},;]+", re.IGNORECASE)
 _URL_TRAILING = ".,;:!?)"

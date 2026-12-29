@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from eu_pii_guard.evaluation.report import (
+from redaktpii.evaluation.report import (
     SYSTEM_LABELS,
     breakdown_with_support_table,
     build_report,

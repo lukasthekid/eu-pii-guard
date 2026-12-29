@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from eu_pii_guard.data.hard_negatives import generate_hard_negatives
-from eu_pii_guard.io import write_jsonl
+from redaktpii.data.hard_negatives import generate_hard_negatives
+from redaktpii.io import write_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
 

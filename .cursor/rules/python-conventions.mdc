@@ -1,5 +1,5 @@
 ---
-description: Python conventions for eu-pii-guard source, tests and scripts
+description: Python conventions for redaktPII source, tests and scripts
 globs: src/**/*.py,tests/**/*.py,scripts/**/*.py
 alwaysApply: false
 ---
@@ -8,7 +8,7 @@ alwaysApply: false
 
 - Python 3.12: use `X | None`, `list[...]`, `StrEnum`, `match`.
 - Line length 100; run `uv run ruff check . && uv run ruff format src tests scripts`.
-- Import project types from `eu_pii_guard.schema`; never redefine entity types or languages.
+- Import project types from `redaktpii.schema`; never redefine entity types or languages.
 - Domain objects are frozen dataclasses; functions are pure and typed.
 - Heavy or networked imports (`datasets`, `mlx`, `mlx_lm`, `presidio_*`) go inside the function
   that needs them so unit tests stay fast and offline.

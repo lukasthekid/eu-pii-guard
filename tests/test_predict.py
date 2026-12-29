@@ -1,7 +1,7 @@
-from eu_pii_guard.data.chat_format import prompt_messages
-from eu_pii_guard.infer.predict import Generation, predict
-from eu_pii_guard.schema import EntityType as T
-from eu_pii_guard.schema import Span
+from redaktpii.data.chat_format import prompt_messages
+from redaktpii.infer.predict import Generation, predict
+from redaktpii.schema import EntityType as T
+from redaktpii.schema import Span
 
 TEXT = "Anna Müller, anna@example.com"
 
@@ -40,7 +40,7 @@ def test_valid_answer_is_aligned_and_uses_shared_prompt():
 
 
 def test_prefill_is_sent_and_prepended_to_the_raw_answer():
-    from eu_pii_guard.infer.prompts import PROMPTS
+    from redaktpii.infer.prompts import PROMPTS
 
     prompt = PROMPTS["fewshot-prefill"]
     generate, calls = fake('{"type": "PERSON", "text": "Anna Müller"}]}')

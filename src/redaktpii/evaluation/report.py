@@ -6,8 +6,8 @@ from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 
-from eu_pii_guard.evaluation.compare import _fmt, _header, _row, load_reportable, summary_table
-from eu_pii_guard.evaluation.errors import NONE, PAIRED
+from redaktpii.evaluation.compare import _fmt, _header, _row, load_reportable, summary_table
+from redaktpii.evaluation.errors import NONE, PAIRED
 
 ERRORS_SUFFIX = ".errors.json"
 ERROR_LABELS: dict[str, str] = {
@@ -50,7 +50,7 @@ SYSTEM_LABELS: dict[str, str] = {
     "zeroshot-salamandra-2b-4bit-fewshot": "Salamandra-2B\n(zero-shot)",
     "zeroshot-mistral-7b-4bit": "Mistral-7B\n(zero-shot)",
     "qlora-best": "Salamandra-2B QLoRA\n(4-bit + LoRA)",
-    "hybrid-qlora-best": "Hybrid\n(rules + QLoRA)",
+    "hybrid-qlora-best": "redaktPII\n(rules + QLoRA)",
     "finetuned-bf16": "Finetuned\n(bf16)",
     "finetuned-8bit": "Finetuned\n(8-bit)",
     "finetuned-4bit": "Finetuned\n(4-bit fused)",

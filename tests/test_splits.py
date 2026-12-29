@@ -1,7 +1,7 @@
 from collections import Counter
 
-from eu_pii_guard.data.splits import bucket, eval_split, sample_per_language
-from eu_pii_guard.schema import Example
+from redaktpii.data.splits import bucket, eval_split, sample_per_language
+from redaktpii.schema import Example
 
 
 def make(uid, language):

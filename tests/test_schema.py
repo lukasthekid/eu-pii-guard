@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from eu_pii_guard.schema import LANGUAGES, EntityType, Example, Span
+from redaktpii.schema import LANGUAGES, EntityType, Example, Span
 
 
 def test_entity_types_match_spec():

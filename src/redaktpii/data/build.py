@@ -5,11 +5,11 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from eu_pii_guard.data import ai4privacy, synthetic
-from eu_pii_guard.data.chat_format import to_chat_record
-from eu_pii_guard.data.splits import eval_split, sample_per_language
-from eu_pii_guard.io import write_jsonl
-from eu_pii_guard.schema import Example
+from redaktpii.data import ai4privacy, synthetic
+from redaktpii.data.chat_format import to_chat_record
+from redaktpii.data.splits import eval_split, sample_per_language
+from redaktpii.io import write_jsonl
+from redaktpii.schema import Example
 
 CHAT_SPLITS = ("train", "valid", "test")
 

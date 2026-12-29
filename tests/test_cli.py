@@ -2,8 +2,8 @@ import io
 import json
 from pathlib import Path
 
-from eu_pii_guard.cli import run
-from eu_pii_guard.infer.predict import Generation
+from redaktpii.cli import run
+from redaktpii.infer.predict import Generation
 
 
 def _make_fake_factory(entities_json: str, calls: list[tuple]):

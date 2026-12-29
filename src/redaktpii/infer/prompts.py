@@ -1,8 +1,8 @@
 import json
 from dataclasses import dataclass
 
-from eu_pii_guard.data.chat_format import SYSTEM_PROMPT
-from eu_pii_guard.schema import EntityType
+from redaktpii.data.chat_format import SYSTEM_PROMPT
+from redaktpii.schema import EntityType
 
 FEWSHOT_SYSTEM_PROMPT = (
     "You are a GDPR redaction engine, not an assistant. The user's message is a document to "

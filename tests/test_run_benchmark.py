@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from eu_pii_guard.io import write_jsonl
-from eu_pii_guard.schema import EntityType, Example, Span
+from redaktpii.io import write_jsonl
+from redaktpii.schema import EntityType, Example, Span
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -173,7 +173,7 @@ def test_meta_records_decoding_and_mlx_version(tmp_path):
 
 
 def test_weights_meta_hashes_hybrid_and_skips_rules(tmp_path):
-    from eu_pii_guard.evaluation.systems import System
+    from redaktpii.evaluation.systems import System
 
     (tmp_path / "m").mkdir()
     (tmp_path / "m" / "config.json").write_text("{}")

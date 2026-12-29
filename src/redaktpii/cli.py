@@ -1,4 +1,4 @@
-"""Offline CLI for redacting GDPR personal data with eu-pii-guard."""
+"""Offline CLI for redacting GDPR personal data with redaktPII."""
 
 from __future__ import annotations
 
@@ -9,16 +9,16 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TextIO
 
-from eu_pii_guard.infer.loading import BACKENDS, DEFAULT_REPOS, load_generator
-from eu_pii_guard.infer.predict import GenerateFn, predict
-from eu_pii_guard.infer.redact import redact
+from redaktpii.infer.loading import BACKENDS, DEFAULT_REPOS, load_generator
+from redaktpii.infer.predict import GenerateFn, predict
+from redaktpii.infer.redact import redact
 
 GeneratorFactory = Callable[[str | None, str | None, int, str | None], GenerateFn]
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="eu-pii-guard",
+        prog="redaktpii",
         description="Offline GDPR PII redaction powered by a local EU LLM.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)

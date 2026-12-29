@@ -13,11 +13,11 @@ from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-from eu_pii_guard.data.build import file_sha256
-from eu_pii_guard.evaluation.runner import score_split
-from eu_pii_guard.evaluation.systems import SYSTEMS, System, build_predict_fn, weights_sha256
-from eu_pii_guard.io import read_jsonl, write_jsonl
-from eu_pii_guard.schema import Example
+from redaktpii.data.build import file_sha256
+from redaktpii.evaluation.runner import score_split
+from redaktpii.evaluation.systems import SYSTEMS, System, build_predict_fn, weights_sha256
+from redaktpii.io import read_jsonl, write_jsonl
+from redaktpii.schema import Example
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1

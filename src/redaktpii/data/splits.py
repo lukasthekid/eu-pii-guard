@@ -4,7 +4,7 @@ from collections import Counter
 from collections.abc import Iterable
 from typing import Literal
 
-from eu_pii_guard.schema import LANGUAGES, Example
+from redaktpii.schema import LANGUAGES, Example
 
 VALID_BUCKETS = 34
 

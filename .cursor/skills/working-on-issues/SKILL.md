@@ -1,6 +1,6 @@
 ---
 name: working-on-issues
-description: Runs the eu-pii-guard issue workflow end to end - picks a GitHub issue, creates an isolated git worktree, plans, implements with TDD, and opens a PR that closes the issue. Use when the user says "work on issue #N", "next ticket", "pick up the next task", or asks to implement a roadmap item.
+description: Runs the redaktPII issue workflow end to end - picks a GitHub issue, creates an isolated git worktree, plans, implements with TDD, and opens a PR that closes the issue. Use when the user says "work on issue #N", "next ticket", "pick up the next task", or asks to implement a roadmap item.
 ---
 
 # Working on issues
