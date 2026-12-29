@@ -23,6 +23,7 @@ ERROR_LABELS: dict[str, str] = {
 SYSTEM_ORDER: tuple[str, ...] = (
     "oracle",
     "presidio",
+    "rules",
     "zeroshot-eurollm-1.7b-4bit-example",
     "zeroshot-eurollm-1.7b-4bit-fewshot",
     "zeroshot-eurollm-1.7b-4bit-fewshot-prefill",
@@ -34,6 +35,7 @@ SYSTEM_ORDER: tuple[str, ...] = (
     "qlora-r16-lr5e5-l16",
     "qlora-r16-lr1e4-l16",
     "qlora-best",
+    "hybrid-qlora-best",
     "finetuned-bf16",
     "finetuned-8bit",
     "finetuned-4bit",
@@ -42,12 +44,20 @@ SYSTEM_ORDER: tuple[str, ...] = (
 SYSTEM_LABELS: dict[str, str] = {
     "oracle": "Oracle",
     "presidio": "Presidio",
+    "rules": "Rules\n(regex)",
     "zeroshot-salamandra-2b-4bit-fewshot": "Salamandra-2B\n(zero-shot)",
     "qlora-best": "QLoRA Best\n(4-bit + LoRA)",
+    "hybrid-qlora-best": "Hybrid\n(rules + QLoRA)",
     "finetuned-bf16": "Finetuned\n(bf16)",
     "finetuned-8bit": "Finetuned\n(8-bit)",
     "finetuned-4bit": "Finetuned\n(4-bit fused)",
 }
+
+HYBRID_SYSTEMS: tuple[str, ...] = (
+    "rules",
+    "qlora-best",
+    "hybrid-qlora-best",
+)
 
 QUANT_SYSTEMS: tuple[str, ...] = (
     "finetuned-bf16",
@@ -260,6 +270,34 @@ def quantization_table(by_split: dict[str, list[dict]]) -> str:
     return "\n".join(lines)
 
 
+def _fmt_prf(row: dict) -> str:
+    p, r, f1 = row["precision"], row["recall"], row["f1"]
+    if p is None and r is None and f1 is None:
+        return "n/a"
+    return f"{_fmt(p)} / {_fmt(r)} / {_fmt(f1)}"
+
+
+def hybrid_per_type_table(results: Sequence[dict], mode: str = "exact") -> str:
+    """Per-entity-type Exact P/R/F1 comparing rules, qlora-best, and hybrid-qlora-best."""
+    by_name = {r["meta"]["system"]: r for r in results}
+    present = [name for name in HYBRID_SYSTEMS if name in by_name]
+    if not present:
+        return ""
+    ref = by_name[present[0]]
+    keys = [k for k in ref["metrics"][mode] if k.startswith("type:")]
+    lines = _header(["Entity Type", "Support", *(f"{name} P/R/F1" for name in present)])
+    for key in keys:
+        short = key.removeprefix("type:")
+        support = ref["metrics"][mode][key]["support"]
+        cells = [
+            short,
+            str(support),
+            *(_fmt_prf(by_name[n]["metrics"][mode][key]) for n in present),
+        ]
+        lines.append(_row(cells))
+    return "\n".join(lines)
+
+
 def build_report(
     by_split: dict[str, list[dict]],
     figure_rel_dir: str = "figures",
@@ -300,6 +338,24 @@ def build_report(
                 "### Per-Entity-Type Exact F1",
                 "",
                 breakdown_with_support_table(test_res, "type:"),
+            ]
+        )
+
+    if "test" in by_split and any(
+        r["meta"]["system"] == "hybrid-qlora-best" for r in by_split["test"]
+    ):
+        sections.extend(
+            [
+                "",
+                "## Hybrid Rules + Model Study",
+                "",
+                (
+                    "Deterministic regex + checksum detectors (`EMAIL`, `IP_ADDRESS`, "
+                    "`FINANCIAL_ACCOUNT`, URL-safe `PHONE`) unioned with `qlora-best`; "
+                    "rule spans win on overlap."
+                ),
+                "",
+                hybrid_per_type_table(by_split["test"]),
             ]
         )
 

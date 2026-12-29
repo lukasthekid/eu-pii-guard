@@ -62,7 +62,7 @@ def output_location(
 
 
 def weights_meta(system: System, root: Path) -> dict:
-    if system.kind != "mlx":
+    if system.kind not in ("mlx", "hybrid"):
         return {"model_sha256": None, "adapter_sha256": None, "decoding": None}
     adapter = system.adapter_path
     return {

@@ -127,3 +127,47 @@ def test_weights_sha256_hashes_tokenizer_files(tmp_path):
     before = weights_sha256(tmp_path / "m")
     (tmp_path / "m" / "tokenizer_config.json").write_bytes(b"{}")
     assert weights_sha256(tmp_path / "m") != before
+
+
+def test_rules_system_detects_structured_pii():
+    system = SYSTEMS["rules"]
+    assert system.kind == "rules"
+    predict_fn = build_predict_fn(system, Path("."))
+    example = Example("u", "de", "Mail: anna@example.de, Tel: +49 30 1234567.", (), "valid")
+    pred = predict_fn(example)
+    assert pred.spans == (Span(6, 21, T.EMAIL), Span(28, 42, T.PHONE))
+    assert pred.hallucinated == ()
+    assert pred.parse_failed is False
+    assert pred.invalid_items == 0
+    assert pred.duplicate_items == 0
+    assert pred.generation.generation_tokens == 0
+
+
+def test_hybrid_system_merges_rules_over_model_spans(tmp_path, monkeypatch):
+    system = SYSTEMS["hybrid-qlora-best"]
+    assert system.kind == "hybrid"
+    assert system.model_path == "models/salamandra-2b-4bit"
+    assert system.adapter_path == "adapters/best"
+
+    raw = (
+        '{"entities": ['
+        '{"type": "PERSON", "text": "Anna Weber"},'
+        '{"type": "CREDENTIAL", "text": "anna@example.de"},'
+        '{"type": "PHONE", "text": "+49 999 0000000"}'
+        "]}"
+    )
+
+    def generate(_messages, _prefill=""):
+        return Generation(raw, 20, 15, 90.0, 2.3, "stop")
+
+    monkeypatch.setattr(systems, "mlx_generator", lambda *args: generate)
+    predict_fn = build_predict_fn(system, tmp_path)
+    text = "Anna Weber, anna@example.de, +49 30 1234567"
+    pred = predict_fn(Example("u", "de", text, (), "valid"))
+    assert pred.spans == (
+        Span(0, 10, T.PERSON),
+        Span(12, 27, T.EMAIL),  # rule wins over model's CREDENTIAL
+        Span(29, 43, T.PHONE),  # added by rule
+    )
+    assert pred.hallucinated == (T.PHONE,)
+    assert pred.generation.generation_tps == 90.0

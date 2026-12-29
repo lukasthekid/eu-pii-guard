@@ -1,5 +1,5 @@
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
@@ -8,13 +8,14 @@ from eu_pii_guard.data.chat_format import target_json
 from eu_pii_guard.evaluation.runner import PredictFn
 from eu_pii_guard.infer.predict import Generation, Prediction, mlx_generator, predict
 from eu_pii_guard.infer.prompts import PROMPTS
+from eu_pii_guard.infer.rules import detect_rules, merge_spans
 from eu_pii_guard.schema import Example
 
 
 @dataclass(frozen=True)
 class System:
     name: str
-    kind: Literal["oracle", "mlx", "presidio"]
+    kind: Literal["oracle", "mlx", "presidio", "rules", "hybrid"]
     model_id: str | None = None
     model_path: str | None = None
     adapter_path: str | None = None
@@ -42,6 +43,16 @@ SYSTEMS: dict[str, System] = {
     for system in (
         System(name="oracle", kind="oracle"),
         System(name="presidio", kind="presidio"),
+        System(name="rules", kind="rules"),
+        System(
+            name="hybrid-qlora-best",
+            kind="hybrid",
+            model_id="BSC-LT/salamandra-2b-instruct",
+            model_path="models/salamandra-2b-4bit",
+            adapter_path="adapters/best",
+            quantization="4bit",
+            prompt="example",
+        ),
         *(
             System(
                 name=f"zeroshot-{base}-{prompt}",
@@ -112,9 +123,23 @@ def oracle_predict(example: Example) -> Prediction:
     return predict(example.text, lambda _messages, _prefill="": generation)
 
 
+def rules_predict(example: Example) -> Prediction:
+    return Prediction(
+        spans=tuple(detect_rules(example.text)),
+        hallucinated=(),
+        parse_failed=False,
+        truncated=False,
+        invalid_items=0,
+        duplicate_items=0,
+        generation=Generation("", 0, 0, 0.0, 0.0, None),
+    )
+
+
 def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> PredictFn:
     if system.kind == "oracle":
         return oracle_predict
+    if system.kind == "rules":
+        return rules_predict
     if system.kind == "presidio":
         from eu_pii_guard.evaluation.presidio_baseline import presidio_predict_fn
 
@@ -124,4 +149,12 @@ def build_predict_fn(system: System, root: Path, max_tokens: int = 512) -> Predi
     adapter = str(root / system.adapter_path) if system.adapter_path else None
     generate = mlx_generator(str(root / system.model_path), adapter, max_tokens)
     prompt = PROMPTS[system.prompt]
+    if system.kind == "hybrid":
+
+        def hybrid_predict(example: Example) -> Prediction:
+            model_pred = predict(example.text, generate, prompt)
+            merged = merge_spans(detect_rules(example.text), model_pred.spans)
+            return replace(model_pred, spans=tuple(merged))
+
+        return hybrid_predict
     return lambda example: predict(example.text, generate, prompt)
