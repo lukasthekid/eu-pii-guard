@@ -31,3 +31,11 @@ def test_readme_uses_absolute_urls_for_pypi_rendering():
         if not target.startswith(("https://", "http://", "#", "mailto:"))
     ]
     assert relative == []
+
+
+def test_publish_workflow_uses_pypi_trusted_publishing():
+    workflow = (ROOT / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
+    assert "id-token: write" in workflow
+    assert "environment: pypi" in workflow
+    assert "pypa/gh-action-pypi-publish@release/v1" in workflow
+    assert "twine check" in workflow
