@@ -1,6 +1,6 @@
 [project]
 name = "redaktpii"
-version = "0.1.0"
+version = "0.1.1"
 description = "Offline GDPR PII redaction for DE/FR/IT/ES combining deterministic rules with a fine-tuned sovereign EU LLM"
 readme = "README.md"
 license = "MIT"
@@ -46,6 +46,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/lukasthekid/redaktPII"
 Repository = "https://github.com/lukasthekid/redaktPII"
+Changelog = "https://github.com/lukasthekid/redaktPII/releases"
 Issues = "https://github.com/lukasthekid/redaktPII/issues"
 Documentation = "https://github.com/lukasthekid/redaktPII/blob/main/docs/results.md"
 "Model (MLX)" = "https://huggingface.co/lukastuwien/redaktPII-salamandra-2b-mlx"

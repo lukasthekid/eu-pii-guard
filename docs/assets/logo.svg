@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="redaktPII logo">
+  <defs>
+    <radialGradient id="woodGlow" cx="78%" cy="84%" r="72%">
+      <stop offset="0%" stop-color="#7A4E24" stop-opacity="0.34" />
+      <stop offset="45%" stop-color="#503214" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#232E26" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Deep forest green Mat field (strict 0px architectural corners) -->
+  <rect width="256" height="256" fill="#232E26" />
+  <rect width="256" height="256" fill="url(#woodGlow)" />
+
+  <!-- Signature 1px hairline inner frame -->
+  <rect x="14" y="14" width="228" height="228" fill="none" stroke="#F0E8D2" stroke-opacity="0.16" stroke-width="1.5" />
+
+  <!-- Top document line (warm cream) -->
+  <rect x="44" y="64" width="92" height="16" fill="#F0E8D2" fill-opacity="0.88" />
+  <rect x="148" y="64" width="64" height="16" fill="#F0E8D2" fill-opacity="0.42" />
+
+  <!-- Middle redacted line: precision brackets + burnt copper redaction block -->
+  <!-- Left bracket [ -->
+  <path d="M 58 100 H 44 V 156 H 58 V 148 H 52 V 108 H 58 Z" fill="#F0E8D2" />
+  <!-- Solid burnt-copper PII redaction bar -->
+  <rect x="66" y="108" width="124" height="40" fill="#C07030" />
+  <!-- Right bracket ] -->
+  <path d="M 198 100 H 212 V 156 H 198 V 148 H 204 V 108 H 198 Z" fill="#F0E8D2" />
+
+  <!-- Bottom document line (warm cream) -->
+  <rect x="44" y="176" width="54" height="16" fill="#F0E8D2" fill-opacity="0.42" />
+  <rect x="110" y="176" width="102" height="16" fill="#F0E8D2" fill-opacity="0.88" />
+</svg>

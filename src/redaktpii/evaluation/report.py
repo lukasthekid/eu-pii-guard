@@ -450,24 +450,43 @@ def build_report(
 
 
 def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list[Path]:
-    """Render 1200px-wide LinkedIn-ready PNG figures into figures_dir."""
+    """Render 1200px-wide Mat-styled PNG figures into figures_dir."""
     import matplotlib
 
     matplotlib.use("Agg")
+    import matplotlib.patches as mpatches
     import matplotlib.pyplot as plt
     import numpy as np
+    from matplotlib.colors import LinearSegmentedColormap
+
+    mat_cream = "#EDE6D0"
+    mat_paper = "#F5EFE0"
+    mat_dark = "#232E26"
+    mat_dark_alt = "#2E3D30"
+    mat_ink = "#1E2820"
+    mat_ink_muted = "#556157"
+    mat_accent = "#C07030"
+    mat_accent_soft = "#D89A68"
+    mat_sage_soft = "#97A89A"
+    mat_border = "#C5BDA8"
 
     figures_dir.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(
         {
-            "font.size": 11,
-            "axes.titlesize": 14,
+            "font.family": "sans-serif",
+            "font.sans-serif": ["DM Sans", "DejaVu Sans", "Arial", "Helvetica"],
+            "font.size": 10.5,
+            "axes.titlesize": 13.5,
             "axes.titleweight": "bold",
-            "axes.labelsize": 12,
-            "axes.edgecolor": "#CBD5E1",
-            "axes.linewidth": 0.8,
-            "figure.facecolor": "white",
-            "axes.facecolor": "white",
+            "axes.labelsize": 11,
+            "axes.labelcolor": mat_ink,
+            "axes.edgecolor": mat_border,
+            "axes.linewidth": 0.9,
+            "xtick.color": mat_ink_muted,
+            "ytick.color": mat_ink,
+            "text.color": mat_ink,
+            "figure.facecolor": mat_cream,
+            "axes.facecolor": mat_cream,
         }
     )
 
@@ -487,7 +506,7 @@ def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list
                 r["metrics"]["partial"]["ALL"]["f1"] or 0.0,
             ),
         )
-        fig_height = max(5.5, 0.62 * len(ranked) + 1.3)
+        fig_height = max(5.6, 0.62 * len(ranked) + 1.55)
         fig, ax = plt.subplots(figsize=(10, fig_height), dpi=120)
         labels = [
             SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]).replace("\n", " ")
@@ -498,87 +517,149 @@ def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list
         y = np.arange(len(labels))
         height = 0.36
 
-        b1 = ax.barh(y + height / 2, exact_f1, height, label="Exact F1", color="#1D4ED8")
-        b2 = ax.barh(y - height / 2, partial_f1, height, label="Partial F1", color="#60A5FA")
+        is_hero = [r["meta"]["system"] == "hybrid-qlora-best" for r in ranked]
+        exact_colors = [mat_accent if h else mat_dark_alt for h in is_hero]
+        partial_colors = [mat_accent_soft if h else mat_sage_soft for h in is_hero]
 
-        for bars in (b1, b2):
-            for bar in bars:
+        b1 = ax.barh(y + height / 2, exact_f1, height, color=exact_colors, edgecolor="none")
+        b2 = ax.barh(y - height / 2, partial_f1, height, color=partial_colors, edgecolor="none")
+
+        for bars, is_exact in ((b1, True), (b2, False)):
+            for bar, hero in zip(bars, is_hero):
                 w = bar.get_width()
+                txt_color = mat_accent if (hero and is_exact) else mat_ink
                 ax.annotate(
                     f"{w:.3f}",
                     xy=(w, bar.get_y() + bar.get_height() / 2),
-                    xytext=(5, 0),
+                    xytext=(6, 0),
                     textcoords="offset points",
                     ha="left",
                     va="center",
-                    fontsize=9,
-                    fontweight="bold",
-                    color="#0F172A",
+                    fontsize=9.2 if is_exact else 8.6,
+                    fontweight="bold" if (is_exact or hero) else "normal",
+                    color=txt_color if is_exact else mat_ink_muted,
                 )
 
+        legend_handles: list = [
+            mpatches.Patch(color=mat_accent, label="redaktPII (Exact F1)"),
+            mpatches.Patch(color=mat_dark_alt, label="Other systems (Exact F1)"),
+            mpatches.Patch(color=mat_sage_soft, label="Partial F1"),
+        ]
         if oracle is not None and oracle["metrics"]["exact"]["ALL"]["f1"] is not None:
             o_f1 = oracle["metrics"]["exact"]["ALL"]["f1"]
-            ax.axvline(
+            line = ax.axvline(
                 o_f1,
-                color="#64748B",
+                color=mat_ink_muted,
                 linestyle="--",
-                linewidth=1.2,
+                linewidth=1.1,
                 label=f"Oracle ceiling ({o_f1:.3f})",
             )
+            legend_handles.append(line)
 
-        ax.set_xlabel("F1 Score")
+        ax.set_xlabel("Span-Level F1 Score", labelpad=8)
         ax.set_yticks(y)
         ax.set_yticklabels(labels)
-        ax.set_xlim(0, 1.08)
-        ax.grid(axis="x", linestyle=":", alpha=0.6)
+        for tick, hero in zip(ax.get_yticklabels(), is_hero):
+            if hero:
+                tick.set_fontweight("bold")
+                tick.set_color(mat_accent)
+        ax.set_xlim(0, 1.09)
+        ax.grid(axis="x", linestyle=":", color=mat_border, alpha=0.85)
+        ax.set_axisbelow(True)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         ax.legend(
+            handles=legend_handles,
             frameon=False,
             loc="lower left",
             bbox_to_anchor=(0.0, 1.01),
-            ncol=3,
+            ncol=2,
+            fontsize=9.5,
         )
         fig.suptitle(
-            "Multilingual GDPR PII Redaction — F1 by System (Test Split, n=1000)",
+            "redaktPII leads local GDPR redaction across 1,000 European documents",
             fontsize=14,
             fontweight="bold",
-            y=0.97,
+            color=mat_ink,
+            x=0.04,
+            y=0.975,
+            ha="left",
         )
-        fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.93))
+        fig.text(
+            0.04,
+            0.935,
+            "Held-out test split (DE / FR / IT / ES) | Exact & Partial span-level F1",
+            fontsize=9.8,
+            color=mat_ink_muted,
+            ha="left",
+        )
+        fig.tight_layout(rect=(0.01, 0.0, 1.0, 0.91))
 
         p1 = figures_dir / "f1_by_system.png"
-        fig.savefig(p1, dpi=120)
+        fig.savefig(p1, dpi=120, facecolor=mat_cream)
         plt.close(fig)
         written.append(p1)
 
-    # 2. Per-language Exact F1 heatmap
+    # 2. Per-language Exact F1 heatmap (sorted by mean Exact F1 descending)
     if non_oracle:
         lang_keys = [k for k in non_oracle[0]["metrics"]["exact"] if k.startswith("lang:")]
-        matrix = np.array(
-            [[r["metrics"]["exact"][k]["f1"] or 0.0 for k in lang_keys] for r in non_oracle]
+        ranked_hm = sorted(
+            non_oracle,
+            key=lambda r: float(
+                np.mean([r["metrics"]["exact"][k]["f1"] or 0.0 for k in lang_keys])
+            ),
+            reverse=True,
         )
-        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
-        im = ax.imshow(matrix, cmap="YlGnBu", vmin=0.0, vmax=0.85, aspect="auto")
+        matrix = np.array(
+            [[r["metrics"]["exact"][k]["f1"] or 0.0 for k in lang_keys] for r in ranked_hm]
+        )
+        mat_cmap = LinearSegmentedColormap.from_list(
+            "mat_forest",
+            ["#E8E0C8", "#C8CEBC", "#7D9482", "#344738", "#1E2820"],
+        )
+        fig_height = max(5.6, 0.50 * len(ranked_hm) + 1.6)
+        fig, ax = plt.subplots(figsize=(10, fig_height), dpi=120)
+        im = ax.imshow(matrix, cmap=mat_cmap, vmin=0.0, vmax=0.78, aspect="auto")
 
         x_labels = [
-            f"{k.removeprefix('lang:').upper()}\n(n={non_oracle[0]['metrics']['exact'][k]['support']})"
+            f"{k.removeprefix('lang:').upper()}\n(n={ranked_hm[0]['metrics']['exact'][k]['support']})"
             for k in lang_keys
         ]
         y_labels = [
             SYSTEM_LABELS.get(r["meta"]["system"], r["meta"]["system"]).replace("\n", " ")
-            for r in non_oracle
+            for r in ranked_hm
         ]
         ax.set_xticks(np.arange(len(lang_keys)))
-        ax.set_xticklabels(x_labels)
-        ax.set_yticks(np.arange(len(non_oracle)))
+        ax.set_xticklabels(x_labels, fontweight="bold", color=mat_ink)
+        ax.set_yticks(np.arange(len(ranked_hm)))
         ax.set_yticklabels(y_labels)
-        ax.set_title("Per-Language Exact F1 on Test Split (DE / FR / IT / ES)")
+        for idx, (tick, r) in enumerate(zip(ax.get_yticklabels(), ranked_hm)):
+            if r["meta"]["system"] == "hybrid-qlora-best":
+                tick.set_fontweight("bold")
+                tick.set_color(mat_accent)
+                ax.add_patch(
+                    mpatches.Rectangle(
+                        (-0.49, idx - 0.48),
+                        len(lang_keys) - 0.02,
+                        0.96,
+                        fill=False,
+                        edgecolor=mat_accent,
+                        linewidth=2.2,
+                        zorder=5,
+                    )
+                )
+
+        ax.set_xticks(np.arange(-0.5, len(lang_keys), 1), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(ranked_hm), 1), minor=True)
+        ax.grid(which="minor", color=mat_cream, linestyle="-", linewidth=2.0)
+        ax.tick_params(which="minor", bottom=False, left=False)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
 
         for i in range(matrix.shape[0]):
             for j in range(matrix.shape[1]):
                 val = matrix[i, j]
-                text_color = "white" if val > 0.5 else "#0F172A"
+                text_color = "#F0E8D2" if val >= 0.45 else mat_ink
                 ax.text(
                     j,
                     i,
@@ -586,75 +667,124 @@ def generate_figures(by_split: dict[str, list[dict]], figures_dir: Path) -> list
                     ha="center",
                     va="center",
                     color=text_color,
-                    fontsize=11,
+                    fontsize=10.5,
                     fontweight="bold",
                 )
 
-        cbar = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.03)
-        cbar.set_label("Exact F1")
-        fig.tight_layout()
+        cbar = fig.colorbar(im, ax=ax, fraction=0.032, pad=0.03)
+        cbar.set_label("Exact F1", color=mat_ink)
+        cbar.outline.set_edgecolor(mat_border)
+        cbar.ax.tick_params(colors=mat_ink_muted)
+
+        fig.suptitle(
+            "Consistent accuracy across German, French, Italian, and Spanish",
+            fontsize=14,
+            fontweight="bold",
+            color=mat_ink,
+            x=0.04,
+            y=0.97,
+            ha="left",
+        )
+        fig.text(
+            0.04,
+            0.925,
+            "Per-language Exact F1 on test split (sorted by mean F1; redaktPII highlighted)",
+            fontsize=9.8,
+            color=mat_ink_muted,
+            ha="left",
+        )
+        fig.tight_layout(rect=(0.01, 0.0, 1.0, 0.90))
 
         p2 = figures_dir / "lang_heatmap.png"
-        fig.savefig(p2, dpi=120)
+        fig.savefig(p2, dpi=120, facecolor=mat_cream)
         plt.close(fig)
         written.append(p2)
 
     # 3. Quantization trade-off (Exact F1 vs Median tok/s, bubble = Peak GB)
     quant_res = [r for r in test_res if r["meta"]["system"] in QUANT_SYSTEMS]
     if quant_res:
-        fig, ax = plt.subplots(figsize=(10, 5.5), dpi=120)
+        fig, ax = plt.subplots(figsize=(10, 5.8), dpi=120)
         colors = {
-            "finetuned-bf16": "#64748B",
-            "finetuned-8bit": "#0284C7",
-            "finetuned-4bit": "#D97706",
-            "qlora-best": "#16A34A",
+            "finetuned-bf16": "#6A766D",
+            "finetuned-8bit": mat_dark_alt,
+            "finetuned-4bit": "#8B6E4E",
+            "qlora-best": mat_accent,
         }
         offsets = {
-            "finetuned-bf16": (-25, -58),
-            "finetuned-8bit": (-40, -68),
+            "finetuned-bf16": (-45, -62),
+            "finetuned-8bit": (16, -74),
             "qlora-best": (22, 22),
-            "finetuned-4bit": (-155, 24),
+            "finetuned-4bit": (-182, 28),
         }
         for r in quant_res:
             name = r["meta"]["system"]
             tps = r["perf"]["median_generation_tps"] or 0.0
             f1 = r["metrics"]["exact"]["ALL"]["f1"] or 0.0
             mem = r["perf"]["max_peak_memory_gb"] or 1.0
+            is_best = name == "qlora-best"
             ax.scatter(
                 tps,
                 f1,
                 s=mem * 220,
-                color=colors.get(name, "#1D4ED8"),
-                alpha=0.82,
-                edgecolors="#0F172A",
-                linewidth=1.2,
-                zorder=3,
+                color=colors.get(name, mat_dark),
+                alpha=0.90,
+                edgecolors=mat_ink,
+                linewidth=1.6 if is_best else 1.1,
+                zorder=4 if is_best else 3,
             )
             label = SYSTEM_LABELS.get(name, name).replace("\n", " ")
             dx, dy = offsets.get(name, (10, 10))
             ax.annotate(
-                f"{label}\nF1={f1:.3f} | {tps:.1f} tok/s | {mem:.2f} GB",
+                f"{label}\nF1 = {f1:.3f}  |  {tps:.1f} tok/s  |  {mem:.2f} GB",
                 xy=(tps, f1),
                 xytext=(dx, dy),
                 textcoords="offset points",
-                fontsize=9.5,
-                fontweight="bold",
-                arrowprops={"arrowstyle": "-", "color": "#64748B", "lw": 1.0},
-                bbox={"boxstyle": "round,pad=0.35", "fc": "white", "ec": "#CBD5E1", "alpha": 0.95},
-                zorder=4,
+                fontsize=9.2,
+                fontweight="bold" if is_best else "normal",
+                color=mat_accent if is_best else mat_ink,
+                arrowprops={
+                    "arrowstyle": "-",
+                    "color": mat_accent if is_best else mat_ink_muted,
+                    "lw": 1.2 if is_best else 1.0,
+                },
+                bbox={
+                    "boxstyle": "square,pad=0.45",
+                    "fc": mat_paper,
+                    "ec": mat_accent if is_best else mat_border,
+                    "lw": 1.2 if is_best else 0.9,
+                    "alpha": 0.98,
+                },
+                zorder=5 if is_best else 4,
             )
 
-        ax.set_xlabel("Median Generation Throughput (tokens / sec)")
-        ax.set_ylabel("Exact F1 (Test Split)")
-        ax.set_title("Quantization Trade-off on Apple Silicon (Bubble Size = Peak Memory GB)")
-        ax.grid(True, linestyle=":", alpha=0.6)
+        ax.set_xlabel("Median Generation Throughput (tokens / sec)", labelpad=8)
+        ax.set_ylabel("Exact F1 (Test Split)", labelpad=8)
+        ax.grid(True, linestyle=":", color=mat_border, alpha=0.85)
+        ax.set_axisbelow(True)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.margins(x=0.22, y=0.25)
-        fig.tight_layout()
+        ax.margins(x=0.22, y=0.26)
+        fig.suptitle(
+            "Don't fuse and re-quantize: 4-bit base + bf16 LoRA hits the Pareto frontier",
+            fontsize=13.5,
+            fontweight="bold",
+            color=mat_ink,
+            x=0.04,
+            y=0.97,
+            ha="left",
+        )
+        fig.text(
+            0.04,
+            0.922,
+            "Apple Silicon (16 GB M1 Pro, MLX) | Bubble area proportional to peak RAM (GB)",
+            fontsize=9.8,
+            color=mat_ink_muted,
+            ha="left",
+        )
+        fig.tight_layout(rect=(0.01, 0.0, 1.0, 0.90))
 
         p3 = figures_dir / "quantization_tradeoff.png"
-        fig.savefig(p3, dpi=120)
+        fig.savefig(p3, dpi=120, facecolor=mat_cream)
         plt.close(fig)
         written.append(p3)
 
