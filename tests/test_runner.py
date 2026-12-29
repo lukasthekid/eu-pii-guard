@@ -21,7 +21,13 @@ def make_generation(tokens: int = 10, tps: float = 50.0, peak: float = 1.5) -> G
 
 
 def make_prediction(
-    spans=(), hallucinated=(), parse_failed=False, truncated=False, invalid_items=0, generation=None
+    spans=(),
+    hallucinated=(),
+    parse_failed=False,
+    truncated=False,
+    invalid_items=0,
+    duplicate_items=0,
+    generation=None,
 ) -> Prediction:
     return Prediction(
         spans=tuple(spans),
@@ -29,6 +35,7 @@ def make_prediction(
         parse_failed=parse_failed,
         truncated=truncated,
         invalid_items=invalid_items,
+        duplicate_items=duplicate_items,
         generation=generation or make_generation(),
     )
 
@@ -92,7 +99,7 @@ def test_metric_row_rounds_to_four_decimals():
 def test_example_record_fields():
     example = make_example()
     prediction = make_prediction(
-        spans=[Span(0, 3, T.PERSON)], hallucinated=[T.EMAIL], invalid_items=1
+        spans=[Span(0, 3, T.PERSON)], hallucinated=[T.EMAIL], invalid_items=1, duplicate_items=1
     )
     record = example_record(example, prediction, latency_s=0.123456)
     assert record == {
@@ -104,6 +111,7 @@ def test_example_record_fields():
         "parse_failed": False,
         "truncated": False,
         "invalid_items": 1,
+        "duplicate_items": 1,
         "raw": "{}",
         "prompt_tokens": 100,
         "generation_tokens": 10,
@@ -169,7 +177,7 @@ def test_score_records_error_rates_and_by_language():
     predictions = {
         "a": make_prediction(parse_failed=True),
         "b": make_prediction(truncated=True, invalid_items=2),
-        "c": make_prediction(hallucinated=[T.PHONE, T.PHONE]),
+        "c": make_prediction(hallucinated=[T.PHONE, T.PHONE], duplicate_items=1),
         "d": make_prediction(),
     }
     scores, _ = score_split(examples, lambda ex: predictions[ex.uid])
@@ -181,6 +189,7 @@ def test_score_records_error_rates_and_by_language():
         "truncation_rate": 0.25,
         "invalid_items": 2,
         "hallucinated_items": 2,
+        "duplicate_items": 1,
     }
     assert scores["errors_by_language"]["de"]["parse_failures"] == 1
     assert scores["errors_by_language"]["es"]["hallucinated_items"] == 2
@@ -192,6 +201,7 @@ def test_score_records_error_rates_and_by_language():
         "truncation_rate": None,
         "invalid_items": 0,
         "hallucinated_items": 0,
+        "duplicate_items": 0,
     }
 
 

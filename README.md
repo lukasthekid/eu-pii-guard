@@ -89,6 +89,7 @@ uv run python scripts/make_report.py
 ## Limitations
 
 - **Dataset label noise**: `ai4privacy/pii-masking-400k` contains inconsistent boundary annotations across languages, which caps realistic Exact F1 below the `0.999` oracle ceiling.
+- **Oracle ceiling is `0.999`, not `1.0`**: models emit entity text, not offsets, so `align` places each item at its first unused occurrence. One `test` gold span (`ai4p-328263`, a one-character `CREDENTIAL` `"N"`) occurs earlier in the text, which costs the oracle 1 FP + 1 FN out of 1,051 spans. Short gold spans are kept because most are real house numbers in `ADDRESS` (23 spans of ≤ 2 characters in `test`); filtering them would change the frozen gold sets.
 - **Entity coverage**: `IP_ADDRESS` has `0` support in the main `test` split and is evaluated only on `test_synthetic` (`n/a` in `test` tables).
 - **Non-commercial training data**: `ai4privacy/pii-masking-400k` carries a custom non-commercial licence, so the published weights are for non-commercial use only (CC-BY-NC-4.0).
 

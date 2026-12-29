@@ -23,6 +23,7 @@ class Prediction:
     parse_failed: bool
     truncated: bool
     invalid_items: int
+    duplicate_items: int
     generation: Generation
 
 
@@ -42,6 +43,7 @@ def predict(text: str, generate: GenerateFn, prompt: PromptVariant = DEFAULT_PRO
         parse_failed=items is None,
         truncated=generation.finish_reason == "length",
         invalid_items=0 if items is None else count_entities(generation.raw) - len(items),
+        duplicate_items=sum(value in text for _, value in unaligned),
         generation=generation,
     )
 
