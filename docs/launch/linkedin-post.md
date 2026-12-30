@@ -13,7 +13,7 @@ Upload the combined MP4 that plays the animated CLI demo and transitions directl
 
 ## Main Post Copy (paste as plain text)
 
-I spent my break fine-tuning a 2B European LLM on my MacBook to redact GDPR personal data.
+I spent my Christmas break fine-tuning a 2B European LLM on my MacBook to redact GDPR personal data.
 
 It beat Microsoft Presidio by more than 3x and beat Mistral-7B out of the box.
 
