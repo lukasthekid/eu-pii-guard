@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://huggingface.co/spaces/hugging-apps/redaktpii-pii-redaction"><img src="https://img.shields.io/badge/Live%20Demo-HF%20Space-C07030?style=flat-square&logo=huggingface&logoColor=F0E8D2&labelColor=232E26" alt="Live Demo on Hugging Face Spaces" /></a>
   <a href="https://pypi.org/project/redaktpii/"><img src="https://img.shields.io/pypi/v/redaktpii?style=flat-square&logo=pypi&logoColor=F0E8D2&label=PyPI&labelColor=232E26&color=C07030" alt="PyPI version" /></a>
   <a href="https://github.com/lukasthekid/redaktPII/releases"><img src="https://img.shields.io/github/v/release/lukasthekid/redaktPII?style=flat-square&logo=github&logoColor=F0E8D2&label=Release&labelColor=232E26&color=2E3D30" alt="GitHub Release" /></a>
   <a href="https://huggingface.co/lukastuwien/redaktPII-salamandra-2b-mlx"><img src="https://img.shields.io/badge/Hugging%20Face-MLX%20Weights-C07030?style=flat-square&logo=huggingface&logoColor=F0E8D2&labelColor=232E26" alt="Hugging Face MLX Weights" /></a>
@@ -29,7 +30,7 @@
 
 ## Demo
 
-From `pip install redaktpii` to local GDPR redaction on Spanish text where zero-shot Mistral-7B misses entities:
+Try it in your browser right now on **[Hugging Face Spaces](https://huggingface.co/spaces/hugging-apps/redaktpii-pii-redaction)** (use fake/synthetic data only), or watch `pip install redaktpii` vs. zero-shot Mistral-7B on Spanish PII below:
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/lukasthekid/redaktPII/main/docs/assets/demo.gif" alt="redaktPII terminal demo comparing Mistral-7B vs redaktPII on Spanish PII" width="760" />
@@ -168,6 +169,7 @@ Inspired by real-world PII guardrails flagging numeric IDs inside URLs (e.g. `ht
 
 | Resource | Link | Details |
 |---|---|---|
+| **Live Browser Demo** | [Hugging Face Space](https://huggingface.co/spaces/hugging-apps/redaktpii-pii-redaction) | Interactive Gradio app on ZeroGPU (use fake data only) |
 | **PyPI Package** | [`redaktpii` on PyPI](https://pypi.org/project/redaktpii/) | `pip install redaktpii` (MIT) |
 | **Apple Silicon Weights (MLX)** | [`lukastuwien/redaktPII-salamandra-2b-mlx`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b-mlx) | 4-bit base + bf16 LoRA, 2.31 GB RAM, ~97 tok/s (CC-BY-NC-4.0) |
 | **Cross-Platform Weights (Transformers)** | [`lukastuwien/redaktPII-salamandra-2b`](https://huggingface.co/lukastuwien/redaktPII-salamandra-2b) | Merged bf16 weights for Linux, Windows, CPU/GPU (CC-BY-NC-4.0) |

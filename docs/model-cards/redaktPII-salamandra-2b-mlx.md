@@ -27,6 +27,7 @@ tags:
 </p>
 
 <p align="center">
+  <a href="https://huggingface.co/spaces/hugging-apps/redaktpii-pii-redaction"><img src="https://img.shields.io/badge/Live%20Demo-HF%20Space-C07030?style=flat-square&logo=huggingface&logoColor=F0E8D2&labelColor=232E26" alt="Live Demo on Hugging Face Spaces" /></a>
   <a href="https://pypi.org/project/redaktpii/"><img src="https://img.shields.io/pypi/v/redaktpii?style=flat-square&logo=pypi&logoColor=F0E8D2&label=PyPI&labelColor=232E26&color=C07030" alt="PyPI version" /></a>
   <a href="https://github.com/lukasthekid/redaktPII"><img src="https://img.shields.io/badge/GitHub-redaktPII-2E3D30?style=flat-square&logo=github&logoColor=F0E8D2&labelColor=232E26" alt="GitHub Repository" /></a>
   <a href="https://github.com/lukasthekid/redaktPII/releases"><img src="https://img.shields.io/github/v/release/lukasthekid/redaktPII?style=flat-square&logo=github&logoColor=F0E8D2&label=Release&labelColor=232E26&color=2E3D30" alt="GitHub Release" /></a>
@@ -43,6 +44,8 @@ This repo is the **Apple MLX build**: the 4-bit Salamandra-2B base plus the bf16
 Code, full benchmark, and training recipe: **[github.com/lukasthekid/redaktPII](https://github.com/lukasthekid/redaktPII)** | PyPI package: **[`redaktpii`](https://pypi.org/project/redaktpii/)**
 
 ## Demo
+
+Try it in your browser on **[Hugging Face Spaces](https://huggingface.co/spaces/hugging-apps/redaktpii-pii-redaction)** (use fake data only):
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/lukasthekid/redaktPII/main/docs/assets/demo.gif" alt="redaktPII CLI demo" width="720" />
